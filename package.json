@@ -20,7 +20,9 @@
     "test": "bun test",
     "eval": "bun evals/src/runner.ts",
     "bench": "bun evals/src/bench.ts",
-    "prepare": "husky"
+    "prepare": "husky",
+    "diagrams": "bun scripts/render-diagrams.ts",
+    "changelog": "bun scripts/changelog.ts"
   },
   "dependencies": {
     "@opencode/plugin": "^2.5.1"

@@ -36,6 +36,30 @@ Optional: install XcodeBuildMCP for richer simulator UI automation (`opencode mc
 | `apple_build`         | Builds via the project wrapper (e.g. `Tools/ios.sh build`) or `xcodebuild`                                          |
 | `apple_test`          | Runs tests via the wrapper or `xcodebuild test`                                                                     |
 
+## Architecture
+
+Module dependencies, generated from the source tree:
+
+![Modules](docs/diagrams/modules.svg)
+
+How the plugin is put together at runtime:
+
+![Plugin flow](docs/diagrams/plugin-flow.svg)
+
+The seven-phase workflow the `apple-dev` agent follows:
+
+![Workflow](docs/diagrams/workflow.svg)
+
+How the eval harness measures agent behavior:
+
+![Evals](docs/diagrams/evals.svg)
+
+Release automation:
+
+![Release](docs/diagrams/release.svg)
+
+Diagram sources live in `docs/diagrams/*.mmd`; regenerate the images with `bun run diagrams`.
+
 ## Skills
 
 - `apple-dev` - the core seven-phase workflow.

@@ -1,0 +1,29 @@
+flowchart TD
+    U["User: /apple request or apple-dev agent"] --> P["Plugin setup (server part)"]
+    P --> SK["Skills: 11 SKILL.md registered"]
+    P --> AG["Agent apple-dev: 7-phase system prompt"]
+    P --> CM["Command /apple: prompt rewrite"]
+    P --> TL["Tools namespace 'apple'"]
+
+    TL --> T1["project_info"]
+    TL --> T2["sim"]
+    TL --> T3["ui"]
+    TL --> T4["screenshot"]
+    TL --> T5["contact_sheet"]
+    TL --> T6["build"]
+    TL --> T7["test"]
+    TL --> T8["evidence"]
+
+    T1 --> DP["detectProject: xcodeproj / workspace / Package.swift / wrapper / QA dir"]
+    T2 --> SIMC["xcrun simctl"]
+    T3 --> ORCA{"Orca installed?"}
+    ORCA -->|yes| OE["orca emulator: ax / tap / type / gesture / rotate"]
+    ORCA -->|no| FB["simctl native + XcodeBuildMCP / XCUITest guidance"]
+    T6 --> BQ["Build queue: one build at a time"]
+    T7 --> BQ
+    BQ --> WR{"Project wrapper?"}
+    WR -->|yes| W["Tools/ios.sh build or test"]
+    WR -->|no| XB["xcodebuild"]
+    T4 --> EV[("Evidence ledger (ctx.storage)")]
+    T5 --> EV
+    T8 --> EV

@@ -1,0 +1,12 @@
+flowchart TD
+    SC["scenario.json: prompt, fixture, setup, assertions, timeout"] --> SB["Sandbox: fixture copy + opencode.json loading the plugin"]
+    SB --> SN["Snapshot workspace (content hashes)"]
+    SN --> RUN["opencode run --standalone --archived --format json --auto --agent apple-dev"]
+    RUN --> RT{"Empty transcript?"}
+    RT -->|"yes: infra flake"| RUN
+    RT -->|no| TR["Parse JSONL: text, tool calls (incl. Code Mode), tokens"]
+    TR --> AS["Evaluate assertions"]
+    AS --> RP["report.json + report.md"]
+    RP --> BEN["bench.ts: pass rate, score, calls, tokens, time, flaky"]
+    SB --> SN2["Snapshot after the run -> diff"]
+    SN2 --> AS

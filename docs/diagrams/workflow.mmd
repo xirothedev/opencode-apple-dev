@@ -1,0 +1,5 @@
+flowchart LR
+    A["1. Discover"] --> B["2. Plan"] --> C["3. Implement"] --> D["4. Verify"] --> E["5. Visual QA"] --> F["6. Performance"] --> G["7. Report"]
+    D --- D1["build + test + lint changed files"]
+    E --- E1["screenshot / video -> ffmpeg tile -> magick montage -> inspect"]
+    F --- F1["code-first review -> ETTrace / memgraph -> before/after"]

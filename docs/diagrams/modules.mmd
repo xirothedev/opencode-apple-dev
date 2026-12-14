@@ -1,0 +1,47 @@
+flowchart LR
+  subgraph "src"
+    src_index_ts["index.ts"]
+  end
+  subgraph "src/lib"
+    src_lib_build_queue_ts["build-queue.ts"]
+    src_lib_changelog_ts["changelog.ts"]
+    src_lib_evidence_ts["evidence.ts"]
+    src_lib_exec_ts["exec.ts"]
+    src_lib_module_graph_ts["module-graph.ts"]
+    src_lib_orca_ts["orca.ts"]
+    src_lib_project_ts["project.ts"]
+    src_lib_qa_ts["qa.ts"]
+    src_lib_release_ts["release.ts"]
+    src_lib_sim_ts["sim.ts"]
+    src_lib_skill_ts["skill.ts"]
+    src_lib_xcodebuild_ts["xcodebuild.ts"]
+  end
+  subgraph "src/lib/preview"
+    src_lib_preview_cli_ts["cli.ts"]
+    src_lib_preview_package_ts["package.ts"]
+    src_lib_preview_pbxproj_ts["pbxproj.ts"]
+    src_lib_preview_reload_queue_ts["reload-queue.ts"]
+    src_lib_preview_runner_ts["runner.ts"]
+    src_lib_preview_swift_sources_ts["swift-sources.ts"]
+    src_lib_preview_watcher_ts["watcher.ts"]
+  end
+  subgraph "src/tools"
+    src_tools_schemas_ts["schemas.ts"]
+  end
+  src_index_ts --> src_lib_build_queue_ts
+  src_index_ts --> src_lib_evidence_ts
+  src_index_ts --> src_lib_exec_ts
+  src_index_ts --> src_lib_orca_ts
+  src_index_ts --> src_lib_project_ts
+  src_index_ts --> src_lib_qa_ts
+  src_index_ts --> src_lib_sim_ts
+  src_index_ts --> src_lib_skill_ts
+  src_index_ts --> src_lib_xcodebuild_ts
+  src_index_ts --> src_tools_schemas_ts
+  src_lib_preview_runner_ts --> src_lib_exec_ts
+  src_lib_preview_runner_ts --> src_lib_preview_cli_ts
+  src_lib_preview_runner_ts --> src_lib_preview_package_ts
+  src_lib_preview_runner_ts --> src_lib_preview_pbxproj_ts
+  src_lib_preview_runner_ts --> src_lib_preview_reload_queue_ts
+  src_lib_preview_runner_ts --> src_lib_preview_swift_sources_ts
+  src_lib_preview_runner_ts --> src_lib_preview_watcher_ts

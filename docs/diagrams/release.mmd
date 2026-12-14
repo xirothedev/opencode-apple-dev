@@ -1,0 +1,8 @@
+flowchart LR
+    C["Commit on main"] --> CI["CI: typecheck, test, actionlint, fixture build (macOS)"]
+    C --> RP["release-please bot"]
+    RP --> PR["Release PR: CHANGELOG + version bump"]
+    PR -->|merged| TAG["Tag vX.Y.Z + GitHub Release"]
+    TAG --> PUB["npm publish: OIDC trusted publishing + provenance"]
+    C --> DOC["Docs bot: regenerate architecture diagrams when src changes"]
+    DOC --> RD["README / docs images updated"]
