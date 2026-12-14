@@ -48,9 +48,9 @@ jobs:
         id: changesets
         uses: changesets/action@v1
         with:
-          version-script: bun run version
-          publish-script: bun run release
-          commit-message: "chore: release"
-          pr-title: "chore: release"
+          version: bun run version
+          publish: bun run release
+          commit: "chore: release"
+          title: "chore: release"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
