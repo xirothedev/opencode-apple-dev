@@ -33,8 +33,10 @@ jobs:
         if: steps.release.outputs.pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR: ${{ fromJSON(steps.release.outputs.pr).number }}
-        run: gh pr merge --squash --auto "$PR" --repo "$GITHUB_REPOSITORY"
+          PR_JSON: ${{ steps.release.outputs.pr }}
+        run: |
+          number=$(printf '%s' "$PR_JSON" | jq -r .number)
+          gh pr merge --squash --auto "$number" --repo "$GITHUB_REPOSITORY"
 
   publish:
     name: Publish to npm
