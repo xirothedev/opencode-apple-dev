@@ -8,6 +8,7 @@
   },
   "files": [
     "src",
+    "scripts",
     "skills"
   ],
   "scripts": {

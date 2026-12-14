@@ -35,14 +35,24 @@ cleanup_serve_sim
 npx --yes serve-sim@latest "$SIM"
 ```
 
-SwiftUI preview host for an importable Swift package (status: planned, the launcher script is not shipped yet):
+SwiftUI preview host for an importable Swift package:
 
-- The launcher generates a disposable Xcode host project outside the user's source tree, builds it, installs and launches it in the simulator, and watches the package for edits.
-- `--preview-filter <regex[, ...]>` limits which previews are shown; filters match display names and code identifiers (for example `StatusRowView_Previews`).
-- Watch mode: after a package source edit the launcher rebuilds a generated dylib, swaps it into the running host, and posts the Darwin notification `dev.swiftui-preview-browser.reload` - no app relaunch.
-- The generated host pages through every preview variant in the selected target with in-simulator controls.
+```bash
+bun <plugin-root>/scripts/swiftui-preview-browser.ts \
+  /absolute/path/to/Package.swift \
+  --package-target "<target>" \
+  --device "<simulator-udid>" \
+  [--preview-filter "<regex>[,<regex>]"] \
+  [--no-watch]
+```
+
+- The launcher never edits the package. It reads `swift package dump-package` and `swift package describe --type json`, resolves the target's module name and the library product that exports it (dynamic-only products are rejected), and uses the package's iOS deployment target floored at 17.
+- It generates a disposable Xcode host project in `$TMPDIR/swiftui-preview-browser/<hash>/GeneratedPreviewHost` with a `PreviewHost` app (bundle id `dev.swiftui-preview-browser.host`) and a `PreviewReloadPlugin` dynamic library. Both link the local package product and `SnapshotPreviewsCore` from `https://github.com/EmergeTools/SnapshotPreviews-iOS` pinned to a revision.
+- It builds with `xcodebuild` (`CODE_SIGNING_ALLOWED=NO`, DerivedData inside the scratch root), then installs and launches with `xcrun simctl`.
+- Previews are enumerated with `FindPreviews`; `--preview-filter <regex[, ...]>` limits which are shown, matching type names, group display names and display names case-insensitively (for example `StatusRowView_Previews`). The host pages through every variant of the selected target with a `TabView` page style and in-simulator prev/next controls.
+- Watch mode (default): after a package source edit the launcher rebuilds the reload dylib, copies it into the host's data container, writes `reload.json`, and posts the Darwin notification `dev.swiftui-preview-browser.reload`. The running host `dlopen`s the dylib and swaps its preview variants - no app relaunch. Success prints `hot reloaded package preview <name> in pid <pid>`; a changed PID means the host relaunched and the reload failed. Pass `--no-watch` to launch once and exit.
 - Once the launcher prints the selected UDID, start `serve-sim` for that same UDID and open its URL.
-- Until the launcher ships, use `serve-sim` on the app's simulator and Xcode Previews for package-level iteration.
+- Requirements: Xcode with an iOS 17+ simulator runtime, a regular package target, and a static or automatic library product exporting it.
 
 Cleanup rules:
 
