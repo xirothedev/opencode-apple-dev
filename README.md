@@ -57,6 +57,8 @@ Optional: install XcodeBuildMCP for richer simulator UI automation (`opencode mc
 
 User documentation lives in [`website/`](website) and is built with [Fumadocs](https://fumadocs.dev) on Next.js: a quick start, Learn concepts, Guides (install, update, uninstall, visual QA, performance, troubleshooting) and a Reference for every tool, skill, agent, command and environment variable.
 
+Published at <https://xirothedev.github.io/opencode-apple-dev/> by the `Deploy docs` workflow.
+
 ```sh
 cd website && bun install && bun run dev   # http://localhost:3000
 ```

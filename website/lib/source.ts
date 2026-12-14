@@ -1,5 +1,5 @@
 import { llms, loader } from "fumadocs-core/source";
-import { docsRoute } from "./shared";
+import { basePath, docsRoute } from "./shared";
 import { defineDocs } from "fumadocs-mdx/macro";
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema";
 
@@ -20,7 +20,9 @@ export const source = loader({
 });
 
 export const docsLlms = llms(source, {
-  renderPage: async (page) => `# ${page.data.title} (${page.url})
+  // Static files are fetched from the deployment root, which includes basePath.
+  renderUrl: (item) => `${basePath}${item.url}`,
+  renderPage: async (page) => `# ${page.data.title} (${basePath}${page.url})
 
 ${await page.data.getText("processed")}`,
 });

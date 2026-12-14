@@ -11,7 +11,7 @@ import { notFound } from "next/navigation";
 import { getMDXComponents } from "@/components/mdx";
 import type { Metadata } from "next";
 import { createRelativeLink } from "fumadocs-ui/mdx";
-import { getPageImageUrl, gitConfig } from "@/lib/shared";
+import { basePath, getPageImageUrl, gitConfig } from "@/lib/shared";
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const params = await props.params;
@@ -19,7 +19,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   if (!page) notFound();
 
   const { body: MDX, toc } = await page.data.load();
-  const markdownUrl = `${page.url}.md`;
+  const markdownUrl = `${basePath}/llms.mdx${page.url}.md`;
 
   return (
     <DocsPage toc={toc} full={page.data.full}>
@@ -31,7 +31,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
         <MarkdownCopyButton markdownUrl={markdownUrl} />
         <ViewOptionsPopover
           markdownUrl={markdownUrl}
-          githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${encodeURI(page.path)}`}
+          githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/website/content/docs/${encodeURI(page.path)}`}
         />
       </div>
       <DocsBody>

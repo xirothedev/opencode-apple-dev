@@ -13,6 +13,18 @@ bun run types:check  # typecheck the app
 bun run check:docs   # links, reference coverage and cross-links
 ```
 
+## Deployment
+
+GitHub Pages serves the site at <https://xirothedev.github.io/opencode-apple-dev/>. The
+`Deploy docs` workflow (`.github/workflows/pages.yml`) builds a static export on
+every push that touches `website/` and deploys `out/` as the Pages artifact.
+
+The site is a project page, so it lives under a path prefix. The workflow reads
+`base_path` from `actions/configure-pages` and passes it as
+`NEXT_PUBLIC_BASE_PATH`; local builds leave it empty and serve from `/`.
+Because the export is static, `proxy.ts` is gone and search uses the
+pre-rendered `/api/search` index (`staticGET`) filtered in the browser.
+
 ## Content layout
 
 - `content/docs/quickstart.mdx` - shortest path to a working install.
