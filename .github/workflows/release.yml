@@ -41,16 +41,39 @@ jobs:
   publish:
     name: Publish to npm
     needs: release-please
-    if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
     environment: npm
     steps:
-      - name: Checkout
+      - name: Checkout main
+        uses: actions/checkout@v7
+
+      # Idempotent: publish the version in package.json when its tag exists and
+      # npm does not have it yet. A normal push skips because the version is
+      # already published; a merged release commit publishes exactly once.
+      - name: Decide whether this version needs publishing
+        id: decide
+        run: |
+          version=$(jq -r .version package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if npm view "opencode-apple-dev@$version" version >/dev/null 2>&1; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "$version is already on npm"
+          elif [ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            echo "v$version is tagged and unpublished"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "tag v$version does not exist yet"
+          fi
+
+      - name: Checkout the release tag
+        if: steps.decide.outputs.publish == 'true'
         uses: actions/checkout@v7
         with:
-          ref: ${{ needs.release-please.outputs.tag_name }}
+          ref: v${{ steps.decide.outputs.version }}
 
       - name: Set up Bun
+        if: steps.decide.outputs.publish == 'true'
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
@@ -58,18 +81,23 @@ jobs:
       # No registry-url: it would write a ${NODE_AUTH_TOKEN} placeholder into
       # .npmrc, and trusted publishing must resolve credentials through OIDC.
       - name: Set up Node
+        if: steps.decide.outputs.publish == 'true'
         uses: actions/setup-node@v7
         with:
           node-version: 24
 
       - name: Install dependencies
+        if: steps.decide.outputs.publish == 'true'
         run: bun install --frozen-lockfile
 
       - name: Typecheck
+        if: steps.decide.outputs.publish == 'true'
         run: bun run typecheck
 
       - name: Test
+        if: steps.decide.outputs.publish == 'true'
         run: bun test
 
       - name: Publish to npm (OIDC trusted publishing)
+        if: steps.decide.outputs.publish == 'true'
         run: npm publish --provenance --access public
