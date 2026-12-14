@@ -61,7 +61,7 @@ async function main(): Promise<void> {
         "-p",
         puppeteerConfig,
         "-b",
-        "transparent",
+        "#ffffff",
       ],
       { timeoutMs: 300_000 }
     );
