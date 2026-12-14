@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.2](https://github.com/xirothedev/opencode-apple-dev/compare/v0.3.1...v0.3.2) (2026-12-14)
+
+
+### Fixed
+
+* **ci:** enforce coverage thresholds globally ([7fbef27](https://github.com/xirothedev/opencode-apple-dev/commit/7fbef278fe65a77e9447a22ec61faee18d50c19f))
+
 ## [0.3.1](https://github.com/xirothedev/opencode-apple-dev/compare/v0.3.0...v0.3.1) (2026-12-14)
 
 
