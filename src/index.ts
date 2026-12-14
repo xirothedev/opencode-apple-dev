@@ -1,8 +1,21 @@
 import { Plugin, Skill } from "@opencode/plugin";
-import { mkdir, readdir, readFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createBuildQueue } from "./lib/build-queue.ts";
+import {
+  collectProjectFiles,
+  isSubmitCommand,
+  parseGuardVerdict,
+  readComplianceState,
+  recordComplianceState,
+  renderComplianceReport,
+  scanCompliance,
+  submitGate,
+  upstreamGuardPath,
+  type UpstreamResult,
+} from "./lib/compliance.ts";
 import { createEvidenceLedger } from "./lib/evidence.ts";
 import { render, sh } from "./lib/exec.ts";
 import {
@@ -22,6 +35,7 @@ import {
 } from "./lib/xcodebuild.ts";
 import {
   buildInput,
+  complianceInput,
   contactSheetInput,
   defineTool,
   evidenceInput,
@@ -31,6 +45,7 @@ import {
   testInput,
   uiInput,
   type BuildToolInput,
+  type ComplianceInput,
   type ContactSheetInput,
   type EvidenceInput,
   type ProjectInfoInput,
@@ -164,7 +179,23 @@ export default Plugin.define({
             ...prompt,
             sessionID,
             text:
-              "Use the apple-dev workflow for this request:\n\n" + prompt.text,
+              "Use the apple-dev workflow for this request. If it is about App Store submission, a rejection, privacy manifest, account deletion or subscriptions, also load the ios-app-store-compliance skill:\n\n" +
+              prompt.text,
+            delivery,
+          });
+        },
+      });
+      editor.add({
+        name: "apple-submit",
+        description:
+          "Run the pre-submission App Store compliance workflow for a request",
+        execute: async ({ sessionID, prompt, delivery }) => {
+          await ctx.session.prompt({
+            ...prompt,
+            sessionID,
+            text:
+              "Use the ios-app-store-compliance skill for this submission task. Scan with apple_compliance, then walk what the scan cannot see:\n\n" +
+              prompt.text,
             delivery,
           });
         },
@@ -405,6 +436,81 @@ export default Plugin.define({
       );
 
       editor.add(
+        defineTool<ComplianceInput>({
+          name: "compliance",
+          description:
+            "Scan the Apple project for App Store submission risks: purpose strings, privacy manifest required-reason APIs, account deletion, subscription disclosures, export compliance and listing metadata. Writes a report into the QA directory.",
+          input: complianceInput,
+          execute: async (a) => {
+            const root = a.path ?? process.cwd();
+            const info = await detectProject(root);
+            const files = await collectProjectFiles(root);
+            let upstream: UpstreamResult | undefined;
+            if (a.upstream) {
+              const guard = upstreamGuardPath(process.env, homedir());
+              if (guard) {
+                const guardResult = await sh("bash", [guard, root], {
+                  timeoutMs: 10 * 60 * 1000,
+                });
+                const output = (guardResult.stdout + guardResult.stderr)
+                  .split("\n")
+                  .slice(-80)
+                  .join("\n");
+                upstream = {
+                  ran: true,
+                  checkout: dirname(dirname(dirname(guard))),
+                  exitCode: guardResult.code ?? undefined,
+                  verdict: parseGuardVerdict(
+                    guardResult.stdout + guardResult.stderr
+                  ),
+                  output,
+                };
+              } else {
+                upstream = {
+                  ran: false,
+                  output:
+                    "No app-store-compliance checkout found. Set APP_STORE_COMPLIANCE_HOME or clone it to ~/repositories/app-store-compliance.",
+                };
+              }
+            }
+            const report = scanCompliance({ root, files, upstream });
+            const now = new Date();
+            const stamp = now.toISOString().replace(/[:.]/g, "-");
+            const reportPath = qaPath(
+              root,
+              now.toISOString().slice(0, 10),
+              "compliance-" + stamp + ".md",
+              info.qaDir
+            );
+            const jsonPath = reportPath.replace(/\.md$/, ".json");
+            await mkdir(dirname(reportPath), { recursive: true });
+            await writeFile(reportPath, renderComplianceReport(report) + "\n");
+            await writeFile(jsonPath, JSON.stringify(report, null, 2) + "\n");
+            await recordComplianceState(ctx.storage, report, reportPath);
+            await ledger.record({
+              kind: "report",
+              path: reportPath,
+              at: report.scannedAt,
+              note: "App Store compliance: " + report.verdict,
+            });
+            return {
+              content: JSON.stringify(
+                {
+                  verdict: report.verdict,
+                  counts: report.counts,
+                  findings: report.findings,
+                  report: reportPath,
+                  json: jsonPath,
+                },
+                null,
+                2
+              ),
+            };
+          },
+        })
+      );
+
+      editor.add(
         defineTool<EvidenceInput>({
           name: "evidence",
           description:
@@ -421,6 +527,17 @@ export default Plugin.define({
           }),
         })
       );
+    });
+
+    await ctx.permission.hook("evaluate", async (n) => {
+      const command = n.resources.join(" ");
+      if (!isSubmitCommand(command)) return;
+      if (n.effect === "deny") return;
+      const state = await readComplianceState(ctx.storage);
+      const gate = submitGate(state);
+      if (!gate.ask || !gate.message) return;
+      n.effect = "ask";
+      n.message = gate.message;
     });
 
     await ctx.tool.hook("execute.after", async (call) => {

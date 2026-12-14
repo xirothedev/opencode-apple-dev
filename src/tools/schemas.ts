@@ -391,3 +391,28 @@ export const evidenceInput = {
 export interface EvidenceInput {
   action: EvidenceAction;
 }
+
+// ---------------------------------------------------------------------------
+// compliance
+// ---------------------------------------------------------------------------
+
+export const complianceInput = {
+  type: "object",
+  properties: {
+    path: {
+      type: "string",
+      description: "Project root to scan; defaults to the working directory",
+    },
+    upstream: {
+      type: "boolean",
+      description:
+        "Also run the app-store-compliance guard when APP_STORE_COMPLIANCE_HOME (or ~/repositories/app-store-compliance) has a checkout",
+    },
+  },
+  additionalProperties: false,
+} as const satisfies JsonSchema;
+
+export interface ComplianceInput {
+  path?: string;
+  upstream?: boolean;
+}

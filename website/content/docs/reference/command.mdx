@@ -33,7 +33,32 @@ So it behaves like typing the request with the workflow instruction, in whatever
 /apple fix the clipped title and prove it with light and dark screenshots
 ```
 
+## `/apple-submit`
+
+```text
+/apple-submit <request>
+```
+
+| Field       | Value                                                              |
+| ----------- | ------------------------------------------------------------------ |
+| Name        | `apple-submit`                                                     |
+| Description | Run the pre-submission App Store compliance workflow for a request |
+| Argument    | The submission context, appended after a compliance instruction    |
+
+It sends a session prompt that reads:
+
+```text
+Use the ios-app-store-compliance skill for this submission task. Scan with apple_compliance, then walk what the scan cannot see:
+
+<your request>
+```
+
+Use it before an upload, after a rejection, or when preparing review notes. See [Prepare an App Store submission](/docs/guides/pre-submission-compliance).
+
 ## Related
+
+- [`ios-app-store-compliance` skill](/docs/reference/skills#ios-app-store-compliance)
+- [`apple_compliance` tool](/docs/reference/tools#apple_compliance)
 
 - [`apple-dev` agent](/docs/reference/agent)
 - [Invocation](/docs/learn/invocation)

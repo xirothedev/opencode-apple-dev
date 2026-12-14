@@ -22,6 +22,12 @@ Resolution order for Orca:
 
 On Linux a bare `orca` is deliberately ignored, because it is commonly the GNOME screen reader.
 
+## `APP_STORE_COMPLIANCE_HOME`
+
+Path to a checkout of [app-store-compliance](https://github.com/mjmirza/app-store-compliance), used by [`apple_compliance`](/docs/reference/tools#apple_compliance) with `upstream: true`. Defaults to `~/repositories/app-store-compliance`. When no checkout exists, the scan still runs its native checks and says the upstream guard was skipped.
+
+The upstream project is not bundled or copied: it is read from your checkout under its own license (OpenRoots ORA 2.3), and its skill is loaded on demand with `npx skills@latest use mjmirza/app-store-compliance@app-store-compliance`.
+
 ## Executables
 
 | Executable   | Needed for                                    | If missing                                                                                                                                                           |

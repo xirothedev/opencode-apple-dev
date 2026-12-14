@@ -7,9 +7,9 @@ An OpenCode agent can read Swift, edit it and reason about it. What it cannot do
 
 opencode-apple-dev is an OpenCode V2 plugin that adds those abilities to a session for iOS and macOS work. It registers:
 
-- **[Eight tools](/docs/reference/tools)** under the `apple` namespace: project discovery, simulator control, UI driving, screenshots, contact sheets, builds, tests, and an evidence ledger.
-- **[Eleven skills](/docs/learn/skills)** that load automatically when the task matches them: the core workflow plus debugging, previews, visual QA, performance, leaks, SwiftUI patterns, refactoring, App Intents, and Liquid Glass.
-- **An [`apple-dev` agent](/docs/reference/agent) and an [`/apple` command](/docs/reference/command)** so the same workflow is available as a primary agent or a one-shot request.
+- **[Nine tools](/docs/reference/tools)** under the `apple` namespace: project discovery, simulator control, UI driving, screenshots, contact sheets, builds, tests, an evidence ledger, and a pre-submission compliance scan.
+- **[Twelve skills](/docs/learn/skills)** that load automatically when the task matches them: the core workflow plus debugging, previews, visual QA, performance, leaks, SwiftUI patterns, refactoring, App Intents, Liquid Glass, and App Store compliance.
+- **An [`apple-dev` agent](/docs/reference/agent) and [`/apple` and `/apple-submit` commands](/docs/reference/command)** so the same workflow is available as a primary agent or a one-shot request.
 
 Nothing is hard-coded to one repository. The plugin finds the Xcode project or `Package.swift`, the project's own build wrapper, and its QA directory at runtime, then uses them.
 

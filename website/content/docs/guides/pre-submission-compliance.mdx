@@ -1,0 +1,63 @@
+---
+title: Prepare an App Store submission
+description: Scan for rejection causes, load the upstream playbook, and walk the checks a scanner cannot prove.
+---
+
+A submission is where a good build meets a reviewer who only sees what you uploaded. Run the checks in the order that catches the expensive mistakes first.
+
+## 1. Scan the project
+
+From the project root, run [`/apple-submit`](/docs/reference/command#apple-submit):
+
+```text
+/apple-submit check this app before I upload it
+```
+
+The command loads the [`ios-app-store-compliance` skill](/docs/reference/skills#ios-app-store-compliance), which calls [`apple_compliance`](/docs/reference/tools#apple_compliance). You can also call the tool directly with no arguments. It reads `Info.plist`, privacy manifests, source and `fastlane metadata`, writes `compliance-<timestamp>.md` and `.json` into the project [QA directory](/docs/learn/project-detection), and records the report in the [evidence ledger](/docs/learn/evidence).
+
+| Verdict   | Meaning                                      | Next                                                    |
+| --------- | -------------------------------------------- | ------------------------------------------------------- |
+| `blocked` | A critical risk was found                    | Fix every critical finding, then scan again             |
+| `review`  | High or medium findings, no critical risk    | Fix each high finding or justify it in the review notes |
+| `clear`   | No critical or high risk in what was scanned | Still do the manual checks below; this is not approval  |
+
+The scan covers purpose strings, required-reason APIs in the privacy manifest, tracking declarations, account deletion, demo-account hints, restore purchases, subscription legal links, export compliance, and listing metadata. Findings name the Apple guideline, the file and the fix.
+
+## 2. Add the upstream playbook when you need depth
+
+The plugin does not copy or pin the [app-store-compliance](https://github.com/mjmirza/app-store-compliance) playbook. The skill reads the current version on demand:
+
+```sh
+npx skills@latest use mjmirza/app-store-compliance@app-store-compliance
+```
+
+That prints the upstream skill - rejection taxonomy, appeal playbook, per-app-type maps, regulatory deadlines and the account readiness checklist - without installing anything. Follow it for the project, but skip its Google Play sections unless the project ships Android too.
+
+To run its automated guard as part of your scan, keep a checkout and pass `upstream: true`:
+
+```sh
+git clone https://github.com/mjmirza/app-store-compliance ~/repositories/app-store-compliance
+```
+
+Set [`APP_STORE_COMPLIANCE_HOME`](/docs/reference/environment#app_store_compliance_home) if the checkout lives elsewhere. The upstream project stays under its own license; the plugin only reads it.
+
+## 3. Walk what the scan cannot see
+
+- **Account** - developer account active, agreements accepted, tax and banking complete.
+- **App record** - bundle id and SKU match the build, version and build number are new.
+- **Review access** - a demo account with a live backend, in the review notes, when login is required.
+- **Privacy** - the policy and support URLs are live, and every SDK's manifest matches what the app really collects.
+- **Encryption** - export compliance answers match the crypto the app uses.
+- **Money** - subscription products exist and are localized; the app shows title, duration, price, terms and privacy links.
+- **Listing** - screenshots, description and keywords describe the exact build being submitted.
+
+## 4. Keep the evidence
+
+The report is the artifact: quote its path and verdict in the hand-off, list what was fixed and what remains unverified. Never claim the app will be approved - the reviewer decides.
+
+## Related
+
+- [`apple_compliance`](/docs/reference/tools#apple_compliance)
+- [`ios-app-store-compliance` skill](/docs/reference/skills#ios-app-store-compliance)
+- [`/apple-submit`](/docs/reference/command#apple-submit)
+- [Evidence](/docs/learn/evidence)

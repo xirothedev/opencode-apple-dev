@@ -40,22 +40,24 @@ Optional: install XcodeBuildMCP for richer simulator UI automation (`opencode mc
 ## Use
 
 - `/apple <request>` - run the full workflow for a request.
+- `/apple-submit <request>` - pre-submission App Store compliance workflow.
 - Agent `apple-dev` - the same workflow as a primary agent.
 - Tools under the `apple` namespace:
 
-| Tool                  | What it does                                                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `apple_project_info`  | Detects Xcode project/workspace, `Package.swift`, build wrapper and QA directory                                    |
-| `apple_sim`           | Lists/boots/shuts down simulators, installs, launches, terminates apps, opens URLs                                  |
-| `apple_screenshot`    | Captures the simulator into the project's QA directory                                                              |
-| `apple_ui`            | UI driving: AX tree, tap, type, gesture, button, rotate via Orca when installed; `open_url`/`appearance` via simctl |
-| `apple_contact_sheet` | Tiles images into one review sheet (ImageMagick)                                                                    |
-| `apple_build`         | Builds via the project wrapper (e.g. `Tools/ios.sh build`) or `xcodebuild`                                          |
-| `apple_test`          | Runs tests via the wrapper or `xcodebuild test`                                                                     |
+| Tool                  | What it does                                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apple_project_info`  | Detects Xcode project/workspace, `Package.swift`, build wrapper and QA directory                                                                        |
+| `apple_sim`           | Lists/boots/shuts down simulators, installs, launches, terminates apps, opens URLs                                                                      |
+| `apple_screenshot`    | Captures the simulator into the project's QA directory                                                                                                  |
+| `apple_ui`            | UI driving: AX tree, tap, type, gesture, button, rotate via Orca when installed; `open_url`/`appearance` via simctl                                     |
+| `apple_contact_sheet` | Tiles images into one review sheet (ImageMagick)                                                                                                        |
+| `apple_build`         | Builds via the project wrapper (e.g. `Tools/ios.sh build`) or `xcodebuild`                                                                              |
+| `apple_test`          | Runs tests via the wrapper or `xcodebuild test`                                                                                                         |
+| `apple_compliance`    | Scans for App Store submission risks (purpose strings, privacy manifest, account deletion, purchases, metadata) and writes a report to the QA directory |
 
 ## Documentation
 
-User documentation lives in [`website/`](website) and is built with [Fumadocs](https://fumadocs.dev) on Next.js: a quick start, Learn concepts, Guides (install, update, uninstall, visual QA, performance, troubleshooting) and a Reference for every tool, skill, agent, command and environment variable.
+User documentation lives in [`website/`](website) and is built with [Fumadocs](https://fumadocs.dev) on Next.js: a quick start, Learn concepts, Guides (install, update, uninstall, visual QA, performance, pre-submission compliance, troubleshooting) and a Reference for every tool, skill, agent, command and environment variable.
 
 Published at <https://xirothedev.github.io/opencode-apple-dev/> by the `Deploy docs` workflow.
 

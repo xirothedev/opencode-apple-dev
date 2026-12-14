@@ -41,7 +41,7 @@ All in `src/index.ts`:
 - **Skills** (`src/index.ts:79`): reads `skills/*/SKILL.md` (`src/lib/skill.ts` parses the frontmatter) and registers each with `autoinvoke: true`.
 - **Agent** (`src/index.ts:83`): updates `apple-dev`, sets `mode = "primary"` and the seven-phase `SYSTEM` prompt.
 - **Command** (`src/index.ts:91`): adds `/apple`, which rewrites the prompt and re-enters the session through `ctx.session.prompt`.
-- **Tool namespace** (`src/index.ts:106`): declares the `apple` namespace and adds seven Code Mode tools - `project_info`, `sim`, `ui`, `screenshot`, `contact_sheet`, `build`, `test` - backed by `src/lib/project.ts`, `src/lib/sim.ts`, `src/lib/orca.ts`, `src/lib/qa.ts` and `src/lib/xcodebuild.ts`.
+- **Tool namespace** (`src/index.ts:106`): declares the `apple` namespace and adds nine Code Mode tools - `project_info`, `sim`, `ui`, `screenshot`, `contact_sheet`, `build`, `test`, `evidence`, `compliance` - backed by `src/lib/project.ts`, `src/lib/sim.ts`, `src/lib/orca.ts`, `src/lib/qa.ts`, `src/lib/xcodebuild.ts`, `src/lib/evidence.ts` and `src/lib/compliance.ts`.
 
 ## What it could use next
 

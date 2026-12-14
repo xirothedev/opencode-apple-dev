@@ -3,7 +3,7 @@ title: Tools
 description: Every tool the plugin adds under the apple namespace.
 ---
 
-All eight tools live in the `apple` namespace and are Code Mode enabled, so they are callable as `apple_<name>` from an agent. Argument schemas are JSON Schema with `additionalProperties: false`.
+All nine tools live in the `apple` namespace and are Code Mode enabled, so they are callable as `apple_<name>` from an agent. Argument schemas are JSON Schema with `additionalProperties: false`.
 
 ## apple_project_info
 
@@ -118,4 +118,26 @@ List or summarize the QA evidence recorded in this session.
 | -------- | ---- | -------- | ------------------------------------------ |
 | `action` | enum | yes      | `list` every artifact or `summary` by kind |
 
-Returns JSON: entries with `kind`, `path`, `at`, optional `note`, or a summary with `total` and per-kind groups. The ledger lives in session storage and is fed by the screenshot and contact-sheet hook. See [Evidence](/docs/learn/evidence).
+Returns JSON: entries with `kind`, `path`, `at`, optional `note`, or a summary with `total` and per-kind groups. The ledger lives in session storage and is fed by the screenshot, contact-sheet and compliance-report hooks. See [Evidence](/docs/learn/evidence).
+
+## apple_compliance
+
+Scan the project for App Store submission risks and write a report. See [Prepare an App Store submission](/docs/guides/pre-submission-compliance).
+
+| Argument   | Type    | Meaning                                                                                                                 |
+| ---------- | ------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `path`     | string  | Project root to scan; defaults to the working directory                                                                 |
+| `upstream` | boolean | Also run the [app-store-compliance](https://github.com/mjmirza/app-store-compliance) guard when a checkout is available |
+
+What it checks:
+
+- **Purpose strings** - camera, photos, microphone, location, contacts, calendars, health, motion, Bluetooth, Face ID, tracking, speech, Apple Music and local network APIs used in source must have a matching `Info.plist` key; placeholder values are flagged too.
+- **Privacy manifest** - `PrivacyInfo.xcprivacy` exists when required-reason APIs are used, each category is declared with a reason, tracking and tracking domains are declared, and collected data types are not empty while analytics or auth SDKs are present.
+- **Account deletion and demo account** - apps with sign-up or login need an in-app deletion flow and reviewer credentials.
+- **Purchases** - StoreKit or subscriptions need a restore path and visible terms and privacy links.
+- **Export compliance** - `ITSAppUsesNonExemptEncryption` is set and agrees with the crypto APIs used.
+- **Listing metadata** - `fastlane metadata` character limits, placeholders, other-platform mentions, future features, ranking claims, URL validity and required fields.
+
+With `upstream: true` it runs the guard from `APP_STORE_COMPLIANCE_HOME` (default `~/repositories/app-store-compliance`) when that checkout exists. The upstream project is read, not vendored: it stays under its own license.
+
+Returns JSON with `verdict` (`blocked`, `review`, `clear`), `counts`, `findings` and the written `report` and `json` paths. A `blocked` verdict also makes the next store upload ask for confirmation.
