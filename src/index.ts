@@ -73,6 +73,7 @@ const SYSTEM = [
   "- Never claim success without an artifact (test result, log, screenshot, video, profile).",
   "- One captured flow per trace; keep captures focused.",
   "- Prefer the project's build wrapper over raw xcodebuild so builds stay serialized and warm.",
+  "- Use the apple_* tools before raw shell equivalents: apple_project_info for discovery, apple_build and apple_test instead of xcodebuild, apple_sim and apple_ui instead of simctl for device and UI actions, apple_screenshot instead of simctl io screenshot, apple_compliance before an App Store upload. Drop to shell only for something the tools do not cover, and say why.",
   "- Ask before invasive profiling that modifies the app target, and revert temporary changes afterwards.",
   "- Store QA evidence where the project keeps it; otherwise docs/qa/<date>/.",
   "- Keep simulator and derived-data usage light: one build at a time.",

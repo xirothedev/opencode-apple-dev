@@ -12,6 +12,7 @@ Use this skill as the default loop for Apple platform work. The phases are order
 - Read `AGENTS.md`, `CLAUDE.md`, `README.md` and project docs before touching code.
 - Locate the project: `*.xcodeproj`, `*.xcworkspace`, or `Package.swift`.
 - Find the project's own scripts first (for example `Tools/ios.sh`, `Makefile`, `Taskfile`). Prefer them over raw `xcodebuild`: they usually serialize builds, reuse DerivedData and cap jobs.
+- Prefer the plugin's `apple_*` tools over raw shell: `apple_project_info` for discovery, `apple_build`/`apple_test` instead of `xcodebuild`, `apple_sim`/`apple_ui` instead of `simctl`, `apple_screenshot` instead of `simctl io screenshot`, `apple_compliance` before an App Store upload. Use shell only for what the tools do not cover.
 - Check the environment: `xcrun simctl list devices available`, the project's build lock or status command, and whether a build is already running.
 - Read recent history: `git log --oneline -10`, `git status`.
 
@@ -27,7 +28,7 @@ State before editing: the change, the files involved, the verification plan (uni
 
 ## 4. Verify
 
-- Build with the project wrapper first.
+- Build with `apple_build` (it uses the project wrapper first), not raw `xcodebuild`.
 - Run the narrowest tests that cover the change, then the wider suite when touching shared code.
 - Only format and lint the files you changed:
   - `swift format lint --strict <files>`
@@ -37,8 +38,8 @@ State before editing: the change, the files involved, the verification plan (uni
 
 ## 5. Visual QA
 
-- Boot one simulator, install and launch the app, and drive the exact flow the user cares about.
-- Capture a screenshot for each state, or record a short video for motion.
+- Boot one simulator with `apple_sim`, install and launch the app, and drive the exact flow the user cares about with `apple_ui`.
+- Capture a screenshot for each state with `apple_screenshot`, or record a short video for motion.
 - Compose a contact sheet before inspecting: extract frames with ffmpeg, tile them, and read the sheet.
 - Compare against design references when the project keeps them.
 - Store evidence where the project keeps QA artifacts; otherwise `docs/qa/<date>/`.
