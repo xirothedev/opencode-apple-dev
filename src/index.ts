@@ -1,9 +1,13 @@
 import { Plugin, Skill } from "@opencode/plugin"
-import { execFile } from "node:child_process"
-import { existsSync } from "node:fs"
 import { mkdir, readdir, readFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { render, sh } from "./lib/exec.ts"
+import { detectProject } from "./lib/project.ts"
+import { buildMontageArgs, qaPath } from "./lib/qa.ts"
+import { firstBooted } from "./lib/sim.ts"
+import { parseSkillMarkdown } from "./lib/skill.ts"
+import { wrapperBuildArgs, wrapperTestArgs, xcodebuildBuildArgs, xcodebuildTestArgs } from "./lib/xcodebuild.ts"
 
 const skillsDir = fileURLToPath(new URL("../skills", import.meta.url))
 
@@ -28,83 +32,9 @@ const SYSTEM = [
   "- Keep simulator and derived-data usage light: one build at a time.",
 ].join("\n")
 
-type ExecResult = { stdout: string; stderr: string; code: number }
-
-function sh(cmd: string, args: string[], opts: { cwd?: string; timeoutMs?: number } = {}): Promise<ExecResult> {
-  return new Promise((resolve) => {
-    execFile(cmd, args, { cwd: opts.cwd, timeout: opts.timeoutMs, maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) => {
-      const raw = error ? (error as NodeJS.ErrnoException).code : 0
-      const code = typeof raw === "number" ? raw : error ? 1 : 0
-      resolve({ stdout: String(stdout ?? ""), stderr: String(stderr ?? ""), code })
-    })
-  })
-}
-
-function render(r: ExecResult): { content: string } {
-  const out = [r.stdout.trim(), r.stderr.trim()].filter(Boolean).join("\n")
-  if (r.code === 0) return { content: out || "(no output)" }
-  return { content: "exit " + r.code + "\n" + (out || "(no output)") }
-}
-
-async function findFiles(root: string, maxDepth: number, match: (name: string) => boolean): Promise<string[]> {
-  const found: string[] = []
-  const skip = new Set(["node_modules", "DerivedData", ".build", ".git", "references", "build"])
-  const walk = async (dir: string, depth: number): Promise<void> => {
-    let entries
-    try {
-      entries = await readdir(dir, { withFileTypes: true })
-    } catch {
-      return
-    }
-    for (const entry of entries) {
-      if (entry.name.startsWith(".")) continue
-      if (skip.has(entry.name)) continue
-      const path = join(dir, entry.name)
-      if (match(entry.name)) found.push(path)
-      if (entry.isDirectory() && depth < maxDepth) await walk(path, depth + 1)
-    }
-  }
-  await walk(root, 0)
-  return found
-}
-
-interface ProjectInfo {
-  root: string
-  xcodeproj?: string
-  xcworkspace?: string
-  packageSwift?: string
-  wrapper?: string
-  qaDir?: string
-}
-
-async function detectProject(cwd: string): Promise<ProjectInfo> {
-  const projects = await findFiles(cwd, 3, (n) => n.endsWith(".xcodeproj"))
-  const workspaces = await findFiles(cwd, 3, (n) => n.endsWith(".xcworkspace") && !n.includes(".xcodeproj"))
-  const packages = await findFiles(cwd, 2, (n) => n === "Package.swift")
-  const wrapper = ["Tools/ios.sh", "tools/ios.sh", "scripts/ios.sh"].map((p) => join(cwd, p)).find((p) => existsSync(p))
-  const qaDir = ["docs/qa", ".opencode/qa", "qa"].map((p) => join(cwd, p)).find((p) => existsSync(p))
-  return {
-    root: cwd,
-    xcodeproj: projects[0],
-    xcworkspace: workspaces[0],
-    packageSwift: packages[0],
-    wrapper,
-    qaDir,
-  }
-}
-
 async function bootedSim(): Promise<string | undefined> {
   const r = await sh("xcrun", ["simctl", "list", "devices", "booted", "--json"])
-  if (r.code !== 0) return undefined
-  try {
-    const data = JSON.parse(r.stdout) as { devices: Record<string, Array<{ udid: string; state: string }>> }
-    for (const list of Object.values(data.devices)) {
-      for (const device of list) if (device.state === "Booted") return device.udid
-    }
-  } catch {
-    return undefined
-  }
-  return undefined
+  return r.code === 0 ? firstBooted(r.stdout) : undefined
 }
 
 async function loadSkills() {
@@ -113,19 +43,14 @@ async function loadSkills() {
   for (const entry of entries) {
     if (!entry.isDirectory()) continue
     const path = join(skillsDir, entry.name, "SKILL.md")
-    const raw = await readFile(path, "utf8")
-    const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
-    const meta = match?.[1] ?? ""
-    const body = (match?.[2] ?? raw).trim()
-    const name = meta.match(/^name:\s*(.+)$/m)?.[1]?.trim() ?? entry.name
-    const description = meta.match(/^description:\s*(.+)$/m)?.[1]?.trim() ?? ""
+    const parsed = parseSkillMarkdown(await readFile(path, "utf8"))
     skills.push({
       id: Skill.ID.make(entry.name),
-      name: Skill.Name.make(name),
-      description,
+      name: Skill.Name.make(parsed.name ?? entry.name),
+      description: parsed.description ?? "",
       autoinvoke: true,
       path: Skill.Info.fields.path.make(path),
-      content: body,
+      content: parsed.body,
     })
   }
   return skills
@@ -230,7 +155,8 @@ export default Plugin.define({
           const a = input as { udid?: string; path?: string }
           const sim = a.udid ?? (await bootedSim())
           if (!sim) return { content: "No booted simulator. Boot one with apple_sim first." }
-          const out = a.path ?? join(process.cwd(), "docs", "qa", new Date().toISOString().slice(0, 10), "shot-" + Date.now() + ".png")
+          const info = await detectProject(process.cwd())
+          const out = a.path ?? qaPath(info.root, new Date().toISOString().slice(0, 10), "shot-" + Date.now() + ".png", info.qaDir)
           await mkdir(dirname(out), { recursive: true })
           const r = await sh("xcrun", ["simctl", "io", sim, "screenshot", out])
           return r.code === 0 ? { content: out } : render(r)
@@ -254,8 +180,7 @@ export default Plugin.define({
         options: { namespace: "apple", codemode: true },
         execute: async (input) => {
           const a = input as { images: string[]; output: string; columns?: number; width?: number }
-          const args = ["montage", ...a.images, "-tile", String(a.columns ?? 4) + "x", "-geometry", String(a.width ?? 320) + "x+4+4", "-background", "#666666", a.output]
-          const r = await sh("magick", args)
+          const r = await sh("magick", buildMontageArgs(a))
           if (r.code !== 0) return { content: "magick failed (exit " + r.code + "). Install ImageMagick: brew install imagemagick\n" + r.stderr }
           return { content: a.output }
         },
@@ -280,19 +205,9 @@ export default Plugin.define({
         execute: async (input) => {
           const a = input as { scheme?: string; destination?: string; project?: string; workspace?: string; release?: boolean; force?: boolean }
           const info = await detectProject(process.cwd())
-          if (info.wrapper) {
-            const args = ["build"]
-            if (a.force) args.push("--force")
-            if (a.release) args.push("--release")
-            return render(await sh(info.wrapper, args, { cwd: info.root }))
-          }
-          const target = a.workspace ?? info.xcworkspace ? ["-workspace", a.workspace ?? info.xcworkspace!] : a.project ?? info.xcodeproj ? ["-project", a.project ?? info.xcodeproj!] : undefined
-          if (!target) return { content: "No Xcode project/workspace found. Pass project or workspace." }
-          const scheme = a.scheme
-          if (!scheme) return { content: "scheme is required for xcodebuild" }
-          const args = [...target, "-scheme", scheme, "-configuration", a.release ? "Release" : "Debug"]
-          if (a.destination) args.push("-destination", a.destination)
-          args.push("build")
+          if (info.wrapper) return render(await sh(info.wrapper, wrapperBuildArgs(a), { cwd: info.root }))
+          const args = xcodebuildBuildArgs(a, info)
+          if (!args) return { content: "No Xcode project/workspace or scheme found. Pass project/workspace and scheme." }
           return render(await sh("xcodebuild", args, { timeoutMs: 30 * 60 * 1000 }))
         },
       })
@@ -316,18 +231,12 @@ export default Plugin.define({
           const a = input as { scheme?: string; destination?: string; onlyTesting?: string[]; all?: boolean; keepBooted?: boolean }
           const info = await detectProject(process.cwd())
           if (info.wrapper) {
-            const args = ["test"]
-            if (a.all) args.push("--all")
-            for (const id of a.onlyTesting ?? []) args.push("--only-testing", id)
-            if (a.keepBooted) args.push("--keep-booted")
-            if (!a.all && (a.onlyTesting ?? []).length === 0) return { content: "Pass onlyTesting[] or all=true." }
+            const args = wrapperTestArgs(a)
+            if (!args) return { content: "Pass onlyTesting[] or all=true." }
             return render(await sh(info.wrapper, args, { cwd: info.root }))
           }
-          if (!a.scheme) return { content: "scheme is required for xcodebuild test" }
-          const args = ["-scheme", a.scheme]
-          if (a.destination) args.push("-destination", a.destination)
-          args.push("test")
-          for (const id of a.onlyTesting ?? []) args.push("-only-testing:" + id)
+          const args = xcodebuildTestArgs(a, info)
+          if (!args) return { content: "No Xcode project/workspace or scheme found. Pass scheme and a project/workspace." }
           return render(await sh("xcodebuild", args, { timeoutMs: 60 * 60 * 1000 }))
         },
       })
