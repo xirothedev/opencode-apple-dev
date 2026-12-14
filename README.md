@@ -11,7 +11,7 @@ opencode plugin add /path/to/opencode-apple-dev
 or in `opencode.jsonc`:
 
 ```jsonc
-{ "plugins": ["/Users/xirothedev/workspace/opencode-apple-dev"] }
+{ "plugins": ["/path/to/opencode-apple-dev"] }
 ```
 
 Optional: install XcodeBuildMCP for richer simulator UI automation (`opencode mcp add xcodebuildmcp -- bunx xcodebuildmcp@latest mcp`). The plugin works without it.
