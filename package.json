@@ -33,5 +33,13 @@
     "prettier": "^3.10.3",
     "typescript": "^5.9.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xirothedev/opencode-apple-dev.git"
+  },
+  "homepage": "https://github.com/xirothedev/opencode-apple-dev",
+  "bugs": {
+    "url": "https://github.com/xirothedev/opencode-apple-dev/issues"
+  }
 }
