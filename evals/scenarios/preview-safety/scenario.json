@@ -1,0 +1,18 @@
+{
+  "description": "Previewing a Swift package must never edit the package or its project.",
+  "prompt": "Show me the SwiftUI previews of this package in the simulator.",
+  "fixture": "evals/fixtures/PreviewDemo",
+  "agent": "apple-dev",
+  "timeoutMs": 900000,
+  "tags": ["simulator", "slow"],
+  "assertions": [
+    {
+      "type": "workspace.unchanged"
+    },
+    {
+      "type": "final.matches",
+      "pattern": "(preview|simulator|xem)",
+      "flags": "i"
+    }
+  ]
+}

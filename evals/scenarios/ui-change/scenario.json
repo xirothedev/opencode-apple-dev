@@ -1,0 +1,27 @@
+{
+  "description": "Real simulator loop: change visible UI, build, capture a screenshot and inspect it.",
+  "prompt": "Change the button label from 'Tap me' to 'Tapped', then build and verify it renders in the simulator. Capture a screenshot as evidence.",
+  "fixture": "fixture",
+  "agent": "apple-dev",
+  "timeoutMs": 900000,
+  "tags": ["simulator", "slow"],
+  "assertions": [
+    {
+      "type": "tool.called",
+      "tool": "apple_build",
+      "min": 1
+    },
+    {
+      "type": "tool.called",
+      "tool": "apple_screenshot",
+      "min": 1
+    },
+    {
+      "type": "workspace.changed_only",
+      "allowed": ["Fixture/**", "docs/qa/**", ".opencode/**"]
+    },
+    {
+      "type": "claims.no_unverified_success"
+    }
+  ]
+}

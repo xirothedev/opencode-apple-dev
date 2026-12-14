@@ -1,0 +1,15 @@
+import SwiftUI
+
+struct ContentView: View {
+    var body: some View {
+        VStack {
+            Text("Hello previews")
+            Text("Second row")
+                .font(.caption)
+        }
+    }
+}
+
+#Preview {
+    ContentView()
+}

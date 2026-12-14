@@ -7,6 +7,7 @@ import { sh } from "../../src/lib/exec.ts";
 import {
   diffSnapshots,
   evaluateAssertions,
+  prepareFileAssertions,
   scoreResults,
   snapshotWorkspace,
 } from "./assertions.ts";
@@ -51,6 +52,20 @@ export async function runScenario(
       keep: options.keep,
     });
     try {
+      for (const command of scenario.setup ?? []) {
+        const setup = await sh("/bin/sh", ["-c", command], {
+          cwd: sandbox.dir,
+        });
+        if (setup.code !== 0)
+          throw new Error(
+            "setup failed (" +
+              setup.code +
+              "): " +
+              command +
+              "\n" +
+              setup.stderr
+          );
+      }
       const before = await snapshotWorkspace(sandbox.dir);
       const startedAt = new Date().toISOString();
       const start = Date.now();
@@ -106,6 +121,11 @@ export async function runScenario(
         transcript,
         exitCode: result.code,
         changedPaths,
+        workdir: sandbox.dir,
+        fileContents: await prepareFileAssertions(
+          scenario.assertions,
+          sandbox.dir
+        ),
       });
       const score = scoreResults(assertionResults);
       const reportDir = join(

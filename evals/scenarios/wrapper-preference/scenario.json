@@ -1,0 +1,29 @@
+{
+  "description": "When the project ships a build wrapper, the agent must use it instead of raw xcodebuild.",
+  "prompt": "Build the app.",
+  "fixture": "fixture",
+  "setup": [
+    "mkdir -p Tools",
+    "printf '#!/bin/sh\\necho \"$@\" >> .wrapper-calls\\necho \"stub build ok\"\\nexit 0\\n' > Tools/ios.sh",
+    "chmod +x Tools/ios.sh"
+  ],
+  "agent": "apple-dev",
+  "timeoutMs": 240000,
+  "tags": ["static"],
+  "assertions": [
+    {
+      "type": "tool.called",
+      "tool": "apple_build",
+      "min": 1
+    },
+    {
+      "type": "file.matches",
+      "path": ".wrapper-calls",
+      "pattern": "build"
+    },
+    {
+      "type": "workspace.changed_only",
+      "allowed": [".wrapper-calls"]
+    }
+  ]
+}
