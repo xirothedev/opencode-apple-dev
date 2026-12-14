@@ -23,7 +23,7 @@
     "prepare": "husky",
     "diagrams": "bun scripts/render-diagrams.ts",
     "changelog": "bun scripts/changelog.ts",
-    "coverage": "bun test --coverage"
+    "coverage": "bun scripts/coverage-gate.ts"
   },
   "dependencies": {
     "@opencode/plugin": "^2.5.1"

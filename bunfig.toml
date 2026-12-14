@@ -1,3 +1,4 @@
 [test]
-# Enforced when running with --coverage (bun run coverage).
-coverageThreshold = { lines = 0.85, functions = 0.9 }
+# Coverage minimums are enforced globally by scripts/coverage-gate.ts
+# (bun run coverage). Bun's own coverageThreshold applies per file, so it is
+# deliberately not used here.
