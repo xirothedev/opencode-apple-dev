@@ -11,19 +11,27 @@
     "scripts",
     "skills"
   ],
+  "packageManager": "bun@1.4.6",
+  "engines": {
+    "bun": ">=1.4.0"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "test": "bun test",
     "eval": "bun evals/src/runner.ts",
-    "bench": "bun evals/src/bench.ts"
+    "bench": "bun evals/src/bench.ts",
+    "prepare": "husky"
   },
   "dependencies": {
     "@opencode/plugin": "^2.5.1"
   },
   "devDependencies": {
-    "typescript": "^5.9.0",
+    "@types/bun": "^1.3.0",
     "@types/node": "^24.0.0",
-    "@types/bun": "^1.3.0"
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.0"
   },
   "license": "MIT"
 }

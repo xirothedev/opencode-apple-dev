@@ -14,7 +14,7 @@ or in `opencode.jsonc`:
 { "plugins": ["/Users/xirothedev/workspace/opencode-apple-dev"] }
 ```
 
-Optional: install XcodeBuildMCP for richer simulator UI automation (`opencode mcp add xcodebuildmcp -- npx -y xcodebuildmcp@latest mcp`). The plugin works without it.
+Optional: install XcodeBuildMCP for richer simulator UI automation (`opencode mcp add xcodebuildmcp -- bunx xcodebuildmcp@latest mcp`). The plugin works without it.
 
 ## Use
 
@@ -22,15 +22,15 @@ Optional: install XcodeBuildMCP for richer simulator UI automation (`opencode mc
 - Agent `apple-dev` - the same workflow as a primary agent.
 - Tools under the `apple` namespace:
 
-| Tool | What it does |
-| --- | --- |
-| `apple_project_info` | Detects Xcode project/workspace, `Package.swift`, build wrapper and QA directory |
-| `apple_sim` | Lists/boots/shuts down simulators, installs, launches, terminates apps, opens URLs |
-| `apple_screenshot` | Captures the simulator into the project's QA directory |
-| `apple_ui` | UI driving: AX tree, tap, type, gesture, button, rotate via Orca when installed; `open_url`/`appearance` via simctl |
-| `apple_contact_sheet` | Tiles images into one review sheet (ImageMagick) |
-| `apple_build` | Builds via the project wrapper (e.g. `Tools/ios.sh build`) or `xcodebuild` |
-| `apple_test` | Runs tests via the wrapper or `xcodebuild test` |
+| Tool                  | What it does                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `apple_project_info`  | Detects Xcode project/workspace, `Package.swift`, build wrapper and QA directory                                    |
+| `apple_sim`           | Lists/boots/shuts down simulators, installs, launches, terminates apps, opens URLs                                  |
+| `apple_screenshot`    | Captures the simulator into the project's QA directory                                                              |
+| `apple_ui`            | UI driving: AX tree, tap, type, gesture, button, rotate via Orca when installed; `open_url`/`appearance` via simctl |
+| `apple_contact_sheet` | Tiles images into one review sheet (ImageMagick)                                                                    |
+| `apple_build`         | Builds via the project wrapper (e.g. `Tools/ios.sh build`) or `xcodebuild`                                          |
+| `apple_test`          | Runs tests via the wrapper or `xcodebuild test`                                                                     |
 
 ## Skills
 
@@ -59,8 +59,8 @@ fixture/            minimal SwiftUI app to exercise the plugin independently
 ## Development
 
 ```sh
-npm install
-npm run typecheck
+bun install
+bun run typecheck
 bun test
 ```
 
