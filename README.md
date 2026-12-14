@@ -27,6 +27,7 @@ Optional: install XcodeBuildMCP for richer simulator UI automation (`opencode mc
 | `apple_project_info` | Detects Xcode project/workspace, `Package.swift`, build wrapper and QA directory |
 | `apple_sim` | Lists/boots/shuts down simulators, installs, launches, terminates apps, opens URLs |
 | `apple_screenshot` | Captures the simulator into the project's QA directory |
+| `apple_ui` | UI driving: AX tree, tap, type, gesture, button, rotate via Orca when installed; `open_url`/`appearance` via simctl |
 | `apple_contact_sheet` | Tiles images into one review sheet (ImageMagick) |
 | `apple_build` | Builds via the project wrapper (e.g. `Tools/ios.sh build`) or `xcodebuild` |
 | `apple_test` | Runs tests via the wrapper or `xcodebuild test` |

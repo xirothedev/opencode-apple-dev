@@ -3,6 +3,7 @@ import { mkdir, readdir, readFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { render, sh } from "./lib/exec.ts"
+import { orcaEmulatorArgs, orcaFallbackHint, resolveOrcaCommand } from "./lib/orca.ts"
 import { detectProject } from "./lib/project.ts"
 import { buildMontageArgs, qaPath } from "./lib/qa.ts"
 import { firstBooted } from "./lib/sim.ts"
@@ -35,6 +36,21 @@ const SYSTEM = [
 async function bootedSim(): Promise<string | undefined> {
   const r = await sh("xcrun", ["simctl", "list", "devices", "booted", "--json"])
   return r.code === 0 ? firstBooted(r.stdout) : undefined
+}
+
+async function resolveOrca(): Promise<string | undefined> {
+  const which = await sh("/bin/sh", ["-c", "command -v orca; command -v orca-dev"])
+  const found = new Set(
+    which.stdout
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((path) => path.split("/").pop() ?? ""),
+  )
+  return resolveOrcaCommand(
+    { ORCA_CLI_COMMAND: process.env.ORCA_CLI_COMMAND, ORCA_DEV_REPO_ROOT: process.env.ORCA_DEV_REPO_ROOT },
+    (name) => found.has(name),
+  )
 }
 
 async function loadSkills() {
@@ -142,6 +158,67 @@ export default Plugin.define({
         },
       })
 
+      editor.add({
+        name: "ui",
+        description: "Drive the simulator UI: accessibility tree, tap, type, gesture, hardware button, rotate, attach/kill. Uses Orca's emulator when Orca is installed; open_url and appearance always work through simctl.",
+        input: {
+          type: "object",
+          properties: {
+            action: {
+              type: "string",
+              enum: ["ax", "tap", "type", "gesture", "button", "rotate", "attach", "kill", "list", "devices", "exec", "open_url", "appearance"],
+            },
+            x: { type: "number", description: "Normalized 0..1 tap x" },
+            y: { type: "number", description: "Normalized 0..1 tap y" },
+            text: { type: "string" },
+            button: { type: "string", description: "Hardware button, e.g. home or side_button" },
+            orientation: { type: "string", description: "e.g. landscape_left" },
+            device: { type: "string", description: "Simulator name or UDID" },
+            gesture: { type: "string", description: "JSON begin/move/end points" },
+            command: { type: "string", description: "Raw serve-sim command for exec" },
+            url: { type: "string" },
+            appearance: { type: "string", enum: ["light", "dark"] },
+            udid: { type: "string" },
+          },
+          required: ["action"],
+          additionalProperties: false,
+        },
+        options: { namespace: "apple", codemode: true },
+        execute: async (input) => {
+          const a = input as {
+            action: string
+            x?: number
+            y?: number
+            text?: string
+            button?: string
+            orientation?: string
+            device?: string
+            gesture?: string
+            command?: string
+            url?: string
+            appearance?: string
+            udid?: string
+          }
+          if (a.action === "open_url") {
+            const sim = a.udid ?? (await bootedSim())
+            if (!sim || !a.url) return { content: "A booted simulator (or udid) and url are required for open_url." }
+            return render(await sh("xcrun", ["simctl", "openurl", sim, a.url]))
+          }
+          if (a.action === "appearance") {
+            const sim = a.udid ?? (await bootedSim())
+            if (!sim) return { content: "No booted simulator. Boot one with apple_sim first." }
+            return render(await sh("xcrun", ["simctl", "ui", sim, "appearance", a.appearance ?? "dark"]))
+          }
+          const orca = await resolveOrca()
+          if (orca) {
+            const args = orcaEmulatorArgs(a)
+            if (!args) return { content: "Missing arguments for " + a.action + "." }
+            return render(await sh(orca, args, { timeoutMs: 120000 }))
+          }
+          if (a.action === "list" || a.action === "devices") return render(await sh("xcrun", ["simctl", "list", "devices"]))
+          return { content: "Orca not found. " + orcaFallbackHint(a.action) }
+        },
+      })
       editor.add({
         name: "screenshot",
         description: "Capture a screenshot of the booted (or given) iOS simulator to a file.",

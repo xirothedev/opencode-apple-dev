@@ -14,6 +14,7 @@ description: Build, run, and debug an iOS app on the Simulator - discover a boot
 ## Workflow
 
 1. Find a booted simulator with `apple_sim` (`action: "list"` returns name, UDID, state, runtime). Pick one whose state is `Booted`. If none is booted, ask the user to boot one; boot it yourself only when asked.
+   - Device-control backend, in order: **Orca** when installed (`apple_ui` forwards to `orca emulator`, which wraps serve-sim with device scoping), then **XcodeBuildMCP** when configured, then plain `xcrun simctl` (lifecycle, screenshot, logs) plus XCUITest for interaction.
 2. Pin the session to the project: set defaults for the `.xcodeproj` or `.xcworkspace` path (whichever the repo uses), the scheme, and the simulator UDID. With XcodeBuildMCP installed, call `mcp__XcodeBuildMCP__session-set-defaults` with `projectPath`/`workspacePath`, `scheme`, `simulatorId`, and optionally `configuration: "Debug"` and `useLatestOS: true`.
 3. Build and run. With XcodeBuildMCP: `mcp__XcodeBuildMCP__build_run_sim`. Without it, use the project's build wrapper, or `xcodebuild` then `xcrun simctl install` and `xcrun simctl launch`.
 4. If the build fails, read the error output and retry (optionally with `preferXcodebuild: true`), or escalate to the user. Do not touch the UI until the build is green.
@@ -41,6 +42,14 @@ xcodebuild -project <App.xcodeproj> -scheme <scheme> \
   -destination 'platform=iOS Simulator,id=<udid>' \
   -derivedDataPath build/DerivedData build
 ```
+
+UI with Orca, when installed (no browser needed - it is a JSON CLI):
+
+- `apple_ui` with `action: "ax"` before any tap; it returns the serve-sim accessibility tree (frames normalized 0..1, top-left origin).
+- `apple_ui` with `action: "tap"`, `x` and `y` normalized 0..1 - prefer it over a begin/end gesture for a single tap.
+- `action: "type"` for text, `action: "gesture"` with a JSON point sequence, `action: "button"` for hardware keys, `action: "rotate"`.
+- Attach a device first (`action: "attach"`, `device: "<name or udid>"`); Orca keeps one active session per worktree.
+- Device Hub can block input (`emulator_input_blocked`): quit it when that error appears.
 
 UI with XcodeBuildMCP, when installed:
 
