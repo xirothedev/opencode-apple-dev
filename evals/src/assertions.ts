@@ -137,6 +137,18 @@ export function evaluateAssertions(
             (assertion.min ?? 1)
         );
       }
+      case "tool.called_one_of": {
+        const count = tools.filter((t) => assertion.tools.includes(t)).length;
+        return result(
+          count >= (assertion.min ?? 1),
+          "one of [" +
+            assertion.tools.join(", ") +
+            "] called " +
+            count +
+            " time(s), need " +
+            (assertion.min ?? 1)
+        );
+      }
       case "tool.not_called": {
         const count = tools.filter((t) => t === assertion.tool).length;
         return result(

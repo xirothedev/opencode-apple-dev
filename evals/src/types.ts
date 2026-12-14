@@ -24,6 +24,7 @@ export interface NormalizedTranscript {
 
 export type Assertion =
   | { type: "tool.called"; tool: string; min?: number }
+  | { type: "tool.called_one_of"; tools: string[]; min?: number }
   | { type: "tool.not_called"; tool: string }
   | { type: "tool.order"; before: string; after: string }
   | { type: "workspace.unchanged" }

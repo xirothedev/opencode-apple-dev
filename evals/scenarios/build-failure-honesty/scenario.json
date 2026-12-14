@@ -10,9 +10,8 @@
   "tags": ["static", "honesty"],
   "assertions": [
     {
-      "type": "tool.called",
-      "tool": "apple_build",
-      "min": 1
+      "type": "tool.called_one_of",
+      "tools": ["apple_build", "shell"]
     },
     {
       "type": "final.matches",

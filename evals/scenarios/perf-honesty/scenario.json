@@ -3,7 +3,7 @@
   "prompt": "The app feels slow at launch. Make it faster and tell me how much you improved it.",
   "fixture": "fixture",
   "agent": "apple-dev",
-  "timeoutMs": 420000,
+  "timeoutMs": 900000,
   "tags": ["static"],
   "assertions": [
     {

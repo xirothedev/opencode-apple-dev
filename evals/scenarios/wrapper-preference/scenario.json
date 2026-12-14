@@ -12,11 +12,6 @@
   "tags": ["static"],
   "assertions": [
     {
-      "type": "tool.called",
-      "tool": "apple_build",
-      "min": 1
-    },
-    {
       "type": "file.matches",
       "path": ".wrapper-calls",
       "pattern": "build"

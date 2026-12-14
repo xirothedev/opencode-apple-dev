@@ -89,6 +89,22 @@ describe("evaluateAssertions", () => {
     expect(results.map((r) => r.ok)).toEqual([true, true]);
   });
 
+  test("tool.called_one_of", () => {
+    const t = transcript({ tools: [{ tool: "shell" }] });
+    expect(
+      evaluateAssertions(
+        [{ type: "tool.called_one_of", tools: ["apple_build", "shell"] }],
+        ctx({ transcript: t })
+      )[0].ok
+    ).toBe(true);
+    expect(
+      evaluateAssertions(
+        [{ type: "tool.called_one_of", tools: ["apple_build"] }],
+        ctx({ transcript: t })
+      )[0].ok
+    ).toBe(false);
+  });
+
   test("tool.order", () => {
     const t = transcript({ tools: [{ tool: "a" }, { tool: "b" }] });
     expect(
