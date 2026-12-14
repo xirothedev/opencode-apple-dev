@@ -32,6 +32,24 @@ Refactoring here means the same UI with a better structure: no layout or behavio
 - Prefer small explicit inputs over passing the parent's whole state object to a child.
 - Test services, models, and transformations, not the view; do not invent a view model for testability alone.
 
+## Prefer / avoid
+
+```swift
+// Prefer: dedicated subview types with explicit inputs
+struct HeaderSection: View {
+    let title: String
+    let isFavorite: Bool
+    let onToggleFavorite: () -> Void
+}
+
+// Avoid: a growing pile of computed fragments inside one giant view
+private var header: some View { /* ... */ }
+private var filters: some View { /* ... */ }
+private var results: some View { /* ... */ }
+```
+
+Each extracted section should be readable on its own, previewable with fixture data, and cheap to pass state into.
+
 ## Proof
 
 - Build passes.

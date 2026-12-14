@@ -31,6 +31,24 @@ App Intents is the app's public action layer for the system. Siri, Shortcuts, Sp
 - Localize titles, descriptions, and phrases with `LocalizedStringResource` and `TypeDisplayRepresentation`.
 - Treat App Intents as infrastructure for several system surfaces, not a Shortcuts-only feature.
 
+## Example shape
+
+```swift
+struct OpenComposerIntent: AppIntent {
+    static let title: LocalizedStringResource = "New Note"
+    static var openAppWhenRun = true
+
+    @Parameter var project: ProjectEntity?
+
+    func perform() async throws -> some IntentResult {
+        await AppIntentRouter.shared.route(.compose(project?.id))
+        return .result()
+    }
+}
+```
+
+The intent stays tiny: parameters in, one router call, a result out. The router owns navigation, the app owns the feature.
+
 ## Proof
 
 - The intents target compiles.
