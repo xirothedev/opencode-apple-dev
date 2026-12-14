@@ -1,6 +1,6 @@
 {
   "name": "opencode-apple-dev",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Apple platform (iOS/macOS) product development workflow for OpenCode: build, test, visual QA, performance.",
   "type": "module",
   "exports": {
