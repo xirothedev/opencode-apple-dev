@@ -62,3 +62,8 @@ The intent stays tiny: parameters in, one router call, a result out. The router 
 - Mirroring the whole model graph as entities.
 - Hidden handoff through global state, so the app opens somewhere unexpected.
 - Generic titles or vague phrases that collide with other apps in Spotlight and Siri.
+
+## References
+
+- `references/example-patterns.md` - eight intent patterns, condensed, with when to use each.
+- `references/code-templates.md` - generic Swift templates for open-app, inline, AppEnum, entity + query, dependent query, widget configuration, and shortcuts provider.

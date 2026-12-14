@@ -66,3 +66,12 @@ A pattern library for composing SwiftUI screens. Read the closest local example 
 - The project builds with no compiler errors.
 - Previews render for the primary state and one edge state.
 - The flow was exercised in the simulator when behavior changed, not just compiled.
+
+## References
+
+- `references/components-index.md` - index of UI patterns and when to use each.
+- `references/navigationstack.md` - one stack per tab, typed path, router, deep links.
+- `references/sheets.md` - enum-driven sheet destinations, item-based presentation, ownership rules.
+- `references/async-state.md` - `.task`/`.task(id:)`, cancellation, loading/error/empty states.
+- `references/performance.md` - stable identity, narrow observation, lazy containers, moving work out of `body`.
+- `references/previews.md` - `#Preview` fixtures, mock environments, preview checklist.

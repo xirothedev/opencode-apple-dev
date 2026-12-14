@@ -51,3 +51,7 @@ Liquid Glass is a system material that blurs and reflects the content behind it 
 - Putting every glass element in its own container, so merging never happens.
 - Applying glass before a background or clip that then hides it.
 - Marking decorative surfaces interactive, which makes them react like buttons.
+
+## References
+
+- `references/liquid-glass.md` - API details, container composition, morphing, button styles, and checklists.

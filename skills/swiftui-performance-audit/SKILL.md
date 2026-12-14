@@ -104,3 +104,9 @@ let _ = Self._printChanges()
 - A trace that mixes several interactions proves nothing about one of them.
 - Screenshots without reproduction notes cannot be matched to a cause.
 - Do not present a fix as validated without a comparable recapture.
+
+## References
+
+- `references/code-smells.md` - smell catalog with fix guidance and triage order.
+- `references/profiling-intake.md` - what to ask for, Instruments setup, common traps.
+- `references/report-template.md` - Markdown report template for audit findings.

@@ -56,3 +56,7 @@ Each extracted section should be readable on its own, previewable with fixture d
 - The refactored screen behaves identically: same navigation, same data, same edge states, exercised once in the simulator or previews.
 - No unrelated formatting or logic changes in the diff.
 - Report which views were extracted and which files changed.
+
+## References
+
+- `references/mv-patterns.md` - MV-first rationale, when a view model is justified, and a refactor checklist.
