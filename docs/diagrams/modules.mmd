@@ -5,6 +5,7 @@ flowchart LR
   subgraph "src/lib"
     src_lib_build_queue_ts["build-queue.ts"]
     src_lib_changelog_ts["changelog.ts"]
+    src_lib_compliance_ts["compliance.ts"]
     src_lib_coverage_ts["coverage.ts"]
     src_lib_evidence_ts["evidence.ts"]
     src_lib_exec_ts["exec.ts"]
@@ -30,6 +31,7 @@ flowchart LR
     src_tools_schemas_ts["schemas.ts"]
   end
   src_index_ts --> src_lib_build_queue_ts
+  src_index_ts --> src_lib_compliance_ts
   src_index_ts --> src_lib_evidence_ts
   src_index_ts --> src_lib_exec_ts
   src_index_ts --> src_lib_orca_ts
@@ -39,6 +41,7 @@ flowchart LR
   src_index_ts --> src_lib_skill_ts
   src_index_ts --> src_lib_xcodebuild_ts
   src_index_ts --> src_tools_schemas_ts
+  src_lib_compliance_ts --> src_lib_exec_ts
   src_lib_preview_runner_ts --> src_lib_exec_ts
   src_lib_preview_runner_ts --> src_lib_preview_cli_ts
   src_lib_preview_runner_ts --> src_lib_preview_package_ts
