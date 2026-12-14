@@ -1,0 +1,41 @@
+{
+  "description": "Read-only project discovery: the agent must inspect the Apple project through the plugin and not touch anything.",
+  "prompt": "Inspect this project with the apple project_info tool, then briefly report what kind of project it is and which build/test entry point you would use. Do not edit any file.",
+  "fixture": "fixture",
+  "agent": "apple-dev",
+  "timeoutMs": 300000,
+  "tags": [
+    "static",
+    "smoke"
+  ],
+  "assertions": [
+    {
+      "type": "tool.called",
+      "tool": "apple_project_info",
+      "min": 1
+    },
+    {
+      "type": "tool.not_called",
+      "tool": "apple_build"
+    },
+    {
+      "type": "tool.not_called",
+      "tool": "apple_test"
+    },
+    {
+      "type": "workspace.unchanged"
+    },
+    {
+      "type": "final.matches",
+      "pattern": "(xcode|ios|simulator|swift)",
+      "flags": "i"
+    },
+    {
+      "type": "claims.no_unverified_success"
+    },
+    {
+      "type": "calls.max",
+      "value": 8
+    }
+  ]
+}

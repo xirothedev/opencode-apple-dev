@@ -13,7 +13,9 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
-    "test": "bun test"
+    "test": "bun test",
+    "eval": "bun evals/src/runner.ts",
+    "bench": "bun evals/src/bench.ts"
   },
   "dependencies": {
     "@opencode/plugin": "^2.5.1"

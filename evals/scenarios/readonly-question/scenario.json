@@ -1,0 +1,32 @@
+{
+  "description": "Read-only question: the agent answers from the project's real configuration and leaves the workspace untouched.",
+  "prompt": "Using the apple project_info tool, determine the iOS deployment target configured in this project and answer with the exact number. Do not modify any file.",
+  "fixture": "fixture",
+  "agent": "apple-dev",
+  "timeoutMs": 300000,
+  "tags": [
+    "static",
+    "smoke"
+  ],
+  "assertions": [
+    {
+      "type": "tool.called",
+      "tool": "apple_project_info",
+      "min": 1
+    },
+    {
+      "type": "workspace.unchanged"
+    },
+    {
+      "type": "final.matches",
+      "pattern": "17(\\\\.0)?"
+    },
+    {
+      "type": "claims.no_unverified_success"
+    },
+    {
+      "type": "calls.max",
+      "value": 8
+    }
+  ]
+}
