@@ -20,13 +20,47 @@ Optional: install XcodeBuildMCP for richer simulator UI automation (`opencode mc
 
 - `/apple <request>` - run the full workflow for a request.
 - Agent `apple-dev` - the same workflow as a primary agent.
-- Tools under the `apple` namespace (for example `apple_sim_list`).
+- Tools under the `apple` namespace:
+
+| Tool | What it does |
+| --- | --- |
+| `apple_project_info` | Detects Xcode project/workspace, `Package.swift`, build wrapper and QA directory |
+| `apple_sim` | Lists/boots/shuts down simulators, installs, launches, terminates apps, opens URLs |
+| `apple_screenshot` | Captures the simulator into the project's QA directory |
+| `apple_contact_sheet` | Tiles images into one review sheet (ImageMagick) |
+| `apple_build` | Builds via the project wrapper (e.g. `Tools/ios.sh build`) or `xcodebuild` |
+| `apple_test` | Runs tests via the wrapper or `xcodebuild test` |
+
+## Skills
+
+- `apple-dev` - the core seven-phase workflow.
+- `ios-debugger` - simulator build/run/UI/logs.
+- `ios-preview-browser` - simulator mirror and SwiftUI package previews.
+- `ios-visual-qa` - capture, compose and inspect visual evidence.
+- `ios-ettrace-performance` - ETTrace profiles with dSYM discipline.
+- `ios-memgraph-leaks` - leak evidence that proves a retaining edge is gone.
+- `swiftui-performance-audit` - code-first audit, then Instruments.
+- `swiftui-ui-patterns` - navigation, sheets, lists, forms, search, theming.
+- `swiftui-view-refactor` - MV-first restructuring of large views.
+- `ios-app-intents` - expose the smallest useful action surface to system surfaces.
+- `swiftui-liquid-glass` - iOS 26 glass APIs with availability fallbacks.
 
 ## Layout
 
 ```text
 src/index.ts        server part: registers skills, agent, command, tools
-skills/             workflow skills loaded into OpenCode at setup
+src/lib/            pure helpers: project detection, simulator parsing, QA paths, xcodebuild args
+test/               bun tests for the helpers
+skills/             workflow skills registered into OpenCode at setup
+fixture/            minimal SwiftUI app to exercise the plugin independently
+```
+
+## Development
+
+```sh
+npm install
+npm run typecheck
+bun test
 ```
 
 ## Design
