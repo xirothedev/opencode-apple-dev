@@ -7,13 +7,13 @@ The plugin is generic: it reads conventions at runtime instead of requiring a co
 
 ## What to have
 
-| Signal            | Preferred shape                                     | Why                                         |
-| ----------------- | --------------------------------------------------- | ------------------------------------------- |
-| Xcode entry point | One `.xcworkspace` or `.xcodeproj` near the root    | Build and test need a project and scheme.   |
-| Build wrapper     | `Tools/ios.sh`, `tools/ios.sh`, or `scripts/ios.sh` | Keeps builds serialized and warm.           |
-| QA directory      | `docs/qa`, `.opencode/qa`, or `qa`                  | A stable home for screenshots and sheets.   |
-| Project docs      | `AGENTS.md` plus design or architecture docs        | Discovery reads them before planning.       |
-| Scheme            | A scheme that builds the app and a test scheme      | Pass `scheme` if discovery cannot pick one. |
+| Signal                                                  | Preferred shape                                     | Why                                         |
+| ------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------- |
+| [Xcode](https://developer.apple.com/xcode/) entry point | One `.xcworkspace` or `.xcodeproj` near the root    | Build and test need a project and scheme.   |
+| Build wrapper                                           | `Tools/ios.sh`, `tools/ios.sh`, or `scripts/ios.sh` | Keeps builds serialized and warm.           |
+| QA directory                                            | `docs/qa`, `.opencode/qa`, or `qa`                  | A stable home for screenshots and sheets.   |
+| Project docs                                            | `AGENTS.md` plus design or architecture docs        | Discovery reads them before planning.       |
+| Scheme                                                  | A scheme that builds the app and a test scheme      | Pass `scheme` if discovery cannot pick one. |
 
 ## Verify discovery
 
@@ -21,7 +21,7 @@ The plugin is generic: it reads conventions at runtime instead of requiring a co
 /apple run project info and explain what you detected
 ```
 
-Check the reported root, project/workspace, `Package.swift`, wrapper, and QA directory. If one is wrong, move the file or pass the argument explicitly to [`apple_build`](/docs/reference/tools#apple_build) or [`apple_test`](/docs/reference/tools#apple_test).
+Check the reported root, project/workspace, [`Package.swift`](https://www.swift.org/package-manager/), wrapper, and QA directory. If one is wrong, move the file or pass the argument explicitly to [`apple_build`](/docs/reference/tools#apple_build) or [`apple_test`](/docs/reference/tools#apple_test).
 
 ## Monorepos
 

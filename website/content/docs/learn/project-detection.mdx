@@ -5,13 +5,13 @@ description: How the plugin finds your Xcode project, build wrapper and QA direc
 
 The plugin has no project configuration. On every tool call that needs it, it walks the working directory and detects:
 
-| What          | How it is found                                                                                                                                         |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Xcode project | First `*.xcodeproj` within three directory levels, skipping hidden folders, `node_modules`, `DerivedData`, `.build`, `.git`, `references`, and `build`. |
-| Workspace     | First `*.xcworkspace` under the same rules.                                                                                                             |
-| Swift package | `Package.swift` within two levels.                                                                                                                      |
-| Build wrapper | `Tools/ios.sh`, `tools/ios.sh`, or `scripts/ios.sh`.                                                                                                    |
-| QA directory  | `docs/qa`, `.opencode/qa`, or `qa`, whichever exists first.                                                                                             |
+| What                                                | How it is found                                                                                                                                         |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Xcode](https://developer.apple.com/xcode/) project | First `*.xcodeproj` within three directory levels, skipping hidden folders, `node_modules`, `DerivedData`, `.build`, `.git`, `references`, and `build`. |
+| Workspace                                           | First `*.xcworkspace` under the same rules.                                                                                                             |
+| Swift package                                       | [`Package.swift`](https://www.swift.org/package-manager/) within two levels.                                                                            |
+| Build wrapper                                       | `Tools/ios.sh`, `tools/ios.sh`, or `scripts/ios.sh`.                                                                                                    |
+| QA directory                                        | `docs/qa`, `.opencode/qa`, or `qa`, whichever exists first.                                                                                             |
 
 The result is returned by [`apple_project_info`](/docs/reference/tools#apple_project_info); the build and test tools detect the same information when they run.
 

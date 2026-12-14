@@ -4,15 +4,16 @@ description: Global or project scope, version pins, and local checkouts for Open
 ---
 
 <Callout type="warn" title="OpenCode V2 required">
-  The plugin uses the V2 plugin API (`@opencode/plugin` 2.x). On OpenCode V1,
-  upgrade first with `opencode upgrade`.
+  The plugin uses the V2 plugin API (`@opencode/plugin` 2.x). On
+  [OpenCode](https://opencode.ai/docs) V1, upgrade first with `opencode
+  upgrade`.
 </Callout>
 
 ## Before you start
 
-- OpenCode V2 is installed (`opencode --version`).
-- For build, simulator, or test work: macOS with Xcode and at least one simulator runtime.
-- Bun is not required on your side: OpenCode runs plugins in its own runtime.
+- [OpenCode V2](https://opencode.ai/docs) is installed (`opencode --version`).
+- For build, simulator, or test work: macOS with [Xcode](https://developer.apple.com/xcode/) and at least one simulator runtime.
+- [Bun](https://bun.sh/docs) is not required on your side: OpenCode runs plugins in its own runtime.
 
 ## Install globally
 
@@ -69,7 +70,7 @@ The plugin takes no options, so the `{ "package": "...", "options": {} }` form a
 
 ## Optional: add XcodeBuildMCP
 
-For MCP-based simulator UI automation alongside Orca:
+For MCP-based simulator UI automation alongside [Orca](https://orca.dev/docs/cli/overview):
 
 ```sh
 opencode mcp add xcodebuildmcp --global -- bunx xcodebuildmcp@latest mcp

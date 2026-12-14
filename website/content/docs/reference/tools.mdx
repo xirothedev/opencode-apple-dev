@@ -11,12 +11,12 @@ Detect the Apple project in the working directory.
 
 - **Input:** none.
 - **Returns:** JSON with `root`, and when found `xcodeproj`, `xcworkspace`, `packageSwift`, `wrapper`, `qaDir`.
-- **Detection:** Xcode projects and workspaces within 3 directory levels, `Package.swift` within 2, skipping hidden directories and `node_modules`, `DerivedData`, `.build`, `.git`, `references`, `build`. The wrapper is the first of `Tools/ios.sh`, `tools/ios.sh`, `scripts/ios.sh`. The QA directory is the first of `docs/qa`, `.opencode/qa`, `qa`.
+- **Detection:** [Xcode](https://developer.apple.com/xcode/) projects and workspaces within 3 directory levels, `Package.swift` within 2, skipping hidden directories and `node_modules`, `DerivedData`, `.build`, `.git`, `references`, `build`. The wrapper is the first of `Tools/ios.sh`, `tools/ios.sh`, `scripts/ios.sh`. The QA directory is the first of `docs/qa`, `.opencode/qa`, `qa`.
 - **Use it first** in a task; [Project detection](/docs/learn/project-detection) explains why.
 
 ## apple_sim
 
-Control an iOS simulator through `simctl`.
+Control an iOS simulator through [`simctl`](https://developer.apple.com/documentation/xcode/running-your-app-in-simulator-or-on-a-device).
 
 | Argument   | Type   | Required                  | Meaning                                                                  |
 | ---------- | ------ | ------------------------- | ------------------------------------------------------------------------ |
@@ -33,7 +33,7 @@ Control an iOS simulator through `simctl`.
 
 ## apple_ui
 
-Drive the simulator UI. Orca-backed actions use Orca's emulator; `open_url` and `appearance` always use `simctl`.
+Drive the simulator UI. [Orca](https://orca.dev/docs/cli/overview#mobile-emulator)-backed actions use Orca's emulator; `open_url` and `appearance` always use [`simctl`](https://developer.apple.com/documentation/xcode/running-your-app-in-simulator-or-on-a-device).
 
 | Argument      | Type   | Meaning                                                                                                                   |
 | ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
@@ -44,23 +44,23 @@ Drive the simulator UI. Orca-backed actions use Orca's emulator; `open_url` and 
 | `button`      | string | Hardware button, for example `home` or `side_button`                                                                      |
 | `orientation` | string | For `rotate`, for example `landscape_left`                                                                                |
 | `device`      | string | Simulator name or UDID passed to Orca as `--device`                                                                       |
-| `command`     | string | Raw serve-sim command for `exec`                                                                                          |
+| `command`     | string | Raw [serve-sim](https://github.com/EvanBacon/serve-sim) command for `exec`                                                |
 | `url`         | string | For `open_url`                                                                                                            |
 | `appearance`  | enum   | `light` or `dark`; defaults to `dark`                                                                                     |
 | `udid`        | string | Target for the simctl actions                                                                                             |
 
-- Orca is resolved from `ORCA_CLI_COMMAND`, an `orca-dev` checkout, or an `orca` binary; on Linux a bare `orca` is ignored because it can be the screen reader. See [Environment](/docs/reference/environment).
-- Without Orca, `list` and `devices` fall back to `simctl list devices`; other UI actions return a hint describing XcodeBuildMCP or XCUITest alternatives.
+- [Orca](https://orca.dev/docs/cli/overview) is resolved from `ORCA_CLI_COMMAND`, an `orca-dev` checkout, or an `orca` binary; on Linux a bare `orca` is ignored because it can be the screen reader. See [Environment](/docs/reference/environment).
+- Without Orca, `list` and `devices` fall back to `simctl list devices`; other UI actions return a hint describing [XcodeBuildMCP](https://github.com/getsentry/XcodeBuildMCP) or [XCUITest](https://developer.apple.com/documentation/xctest) alternatives.
 - Orca calls time out after 120 seconds.
 
 ## apple_screenshot
 
 Capture the booted (or given) simulator to a file.
 
-| Argument | Type   | Meaning                                   |
-| -------- | ------ | ----------------------------------------- |
-| `udid`   | string | Device; defaults to the first booted one  |
-| `path`   | string | Output file; defaults to the QA directory |
+| Argument | Type   | Meaning                                                                    |
+| -------- | ------ | -------------------------------------------------------------------------- |
+| `udid`   | string | Device; defaults to the first booted one                                   |
+| `path`   | string | Output file; defaults to the [QA directory](/docs/learn/project-detection) |
 
 The default path is `<qaDir>/<YYYY-MM-DD>/shot-<timestamp>.png`, where `qaDir` is the detected QA directory or `docs/qa`. Parent directories are created. Returns the path on success, or the command output on failure. The path is recorded in the [evidence ledger](/docs/learn/evidence).
 
@@ -75,11 +75,11 @@ Tile several images into one sheet for review.
 | `columns` | number   | no       | Tiles per row, default 4     |
 | `width`   | number   | no       | Thumbnail width, default 320 |
 
-Runs `magick montage <images> -tile <columns>x -geometry <width>x+4+4 -background #666666 <output>`. Requires ImageMagick; on failure it returns the install hint and stderr. The output path is recorded in the evidence ledger.
+Runs `magick montage <images> -tile <columns>x -geometry <width>x+4+4 -background #666666 <output>`. Requires [ImageMagick](https://imagemagick.org); on failure it returns the install hint and stderr. The output path is recorded in the evidence ledger.
 
 ## apple_build
 
-Build the app through the project wrapper or `xcodebuild`. Serialized by the [build queue](/docs/learn/build-queue).
+Build the app through the project wrapper or [`xcodebuild`](https://developer.apple.com/documentation/xcode). Serialized by the [build queue](/docs/learn/build-queue).
 
 | Argument      | Type    | Meaning                                                                       |
 | ------------- | ------- | ----------------------------------------------------------------------------- |

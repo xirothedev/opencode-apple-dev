@@ -3,20 +3,20 @@ title: Integrations
 description: Optional tools that unlock extra paths, and what happens without them.
 ---
 
-The plugin works with Xcode alone. Everything else is an enhancement, and a missing tool produces a hint rather than a silent failure.
+The plugin works with [Xcode](https://developer.apple.com/xcode/) alone. Everything else is an enhancement, and a missing tool produces a hint rather than a silent failure.
 
-| Tool          | Unlocks                                                                                       | Without it                                                                |
-| ------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Orca          | UI driving through `apple_ui`: accessibility tree, taps, typing, gestures, buttons, rotation. | Those actions return guidance; `apple_sim` and simctl actions still work. |
-| XcodeBuildMCP | MCP-based simulator UI automation as an alternative to Orca.                                  | Not needed when Orca is present; install it with `opencode mcp add`.      |
-| ImageMagick   | `apple_contact_sheet` for tiling many captures into one review image.                         | Screenshots still work; review them one by one.                           |
-| ETTrace       | CPU profiles of a focused flow, symbolized against the installed build's dSYMs.               | Performance work stops at code review and Instruments guidance.           |
-| serve-sim     | The simulator mirror behind the preview workflow.                                             | Previews fall back to Xcode Canvas or the simulator app itself.           |
+| Tool                                                        | Unlocks                                                                                       | Without it                                                                |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [Orca](https://orca.dev/docs/cli/overview#mobile-emulator)  | UI driving through `apple_ui`: accessibility tree, taps, typing, gestures, buttons, rotation. | Those actions return guidance; `apple_sim` and simctl actions still work. |
+| [XcodeBuildMCP](https://github.com/getsentry/XcodeBuildMCP) | MCP-based simulator UI automation as an alternative to Orca.                                  | Not needed when Orca is present; install it with `opencode mcp add`.      |
+| [ImageMagick](https://imagemagick.org)                      | `apple_contact_sheet` for tiling many captures into one review image.                         | Screenshots still work; review them one by one.                           |
+| [ETTrace](https://github.com/EmergeTools/ETTrace)           | CPU profiles of a focused flow, symbolized against the installed build's dSYMs.               | Performance work stops at code review and Instruments guidance.           |
+| [serve-sim](https://github.com/EvanBacon/serve-sim)         | The simulator mirror behind the preview workflow.                                             | Previews fall back to Xcode Canvas or the simulator app itself.           |
 
 ## How tools are found
 
 - `xcrun`, `xcodebuild`, and `magick` are expected on `PATH`.
 - Orca is resolved from `ORCA_CLI_COMMAND`, an `orca-dev` checkout, or an `orca` binary, with a Linux safeguard because `orca` is also a screen reader there. See [Environment](/docs/reference/environment).
-- MCP servers are configured in OpenCode, not by this plugin.
+- MCP servers are configured in [OpenCode](https://opencode.ai/docs/mcp-servers), not by this plugin.
 
 The rule is deliberate: optional tools never get installed automatically. The agent tells you what is missing and what it would unlock.

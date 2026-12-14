@@ -7,7 +7,7 @@ The plugin has no configuration options. These environment variables only affect
 
 ## `ORCA_CLI_COMMAND`
 
-Overrides the Orca executable used by [`apple_ui`](/docs/reference/tools#apple_ui). Set it when Orca is installed somewhere unusual or when you need a specific build.
+Overrides the [Orca](https://orca.dev/docs/cli/overview) executable used by [`apple_ui`](/docs/reference/tools#apple_ui). Set it when Orca is installed somewhere unusual or when you need a specific build.
 
 ## `ORCA_DEV_REPO_ROOT`
 
@@ -24,11 +24,11 @@ On Linux a bare `orca` is deliberately ignored, because it is commonly the GNOME
 
 ## Executables
 
-| Executable   | Needed for                                    | If missing                                               |
-| ------------ | --------------------------------------------- | -------------------------------------------------------- |
-| `xcrun`      | Simulator and Xcode tools                     | Install Xcode command-line tools; Apple work needs macOS |
-| `xcodebuild` | Builds and tests without a project wrapper    | Same as above                                            |
-| `magick`     | Contact sheets                                | `brew install imagemagick`                               |
-| `orca`       | UI driving (accessibility, taps, typing, ...) | Use XcodeBuildMCP or XCUITest, or install Orca           |
+| Executable   | Needed for                                    | If missing                                                                                                                                                           |
+| ------------ | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `xcrun`      | Simulator and Xcode tools                     | Install [Xcode](https://developer.apple.com/xcode/) command-line tools; Apple work needs macOS                                                                       |
+| `xcodebuild` | Builds and tests without a project wrapper    | Same as above                                                                                                                                                        |
+| `magick`     | [Contact sheets](https://imagemagick.org)     | `brew install imagemagick`                                                                                                                                           |
+| `orca`       | UI driving (accessibility, taps, typing, ...) | Use [XcodeBuildMCP](https://github.com/getsentry/XcodeBuildMCP) or [XCUITest](https://developer.apple.com/documentation/xctest), or install [Orca](https://orca.dev) |
 
-MCP servers (such as XcodeBuildMCP) are configured in OpenCode, not by this plugin; see [Integrations](/docs/learn/integrations).
+MCP servers (such as [XcodeBuildMCP](https://github.com/getsentry/XcodeBuildMCP)) are configured in [OpenCode](https://opencode.ai/docs/mcp-servers), not by this plugin; see [Integrations](/docs/learn/integrations).

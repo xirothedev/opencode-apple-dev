@@ -1,7 +1,7 @@
 # Documentation site
 
 The user documentation for opencode-apple-dev, built with
-[Fumadocs](https://fumadocs.dev) on Next.js. Content lives in `content/docs`.
+[Fumadocs](https://fumadocs.dev) on [Next.js](https://nextjs.org/docs). Content lives in `content/docs`.
 
 ## Commands
 
@@ -15,7 +15,7 @@ bun run check:docs   # links, reference coverage and cross-links
 
 ## Deployment
 
-GitHub Pages serves the site at <https://xirothedev.github.io/opencode-apple-dev/>. The
+[GitHub Pages](https://docs.github.com/en/pages) serves the site at <https://xirothedev.github.io/opencode-apple-dev/>. The
 `Deploy docs` workflow (`.github/workflows/pages.yml`) builds a static export on
 every push that touches `website/` and deploys `out/` as the Pages artifact.
 

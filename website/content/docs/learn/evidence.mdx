@@ -9,11 +9,11 @@ An agent can say "the build passed" without anything having passed. The plugin m
 
 Before reporting success, the agent must be able to point at one of:
 
-- a test or build result (including parsed `xcresult` output),
+- a test or build result (including parsed [`xcresult`](https://developer.apple.com/documentation/xcode) output),
 - a log,
 - a screenshot or video,
 - a contact sheet,
-- a performance profile or memgraph,
+- a performance profile or [memgraph](/docs/reference/skills#ios-memgraph-leaks),
 - a written report that cites the above.
 
 If it cannot, it reports the work as unverified instead.
@@ -32,6 +32,6 @@ The ledger is stored per plugin instance under one storage key, so concurrent wr
 
 ## Where files go
 
-QA artifacts go under the project's QA directory (`docs/qa`, `.opencode/qa`, or `qa`) in a date subfolder; when none exists, the default is `docs/qa/<date>/`. The ledger stores paths, not copies.
+QA artifacts go under the project's [QA directory](/docs/learn/project-detection) (`docs/qa`, `.opencode/qa`, or `qa`) in a date subfolder; when none exists, the default is `docs/qa/<date>/`. The ledger stores paths, not copies.
 
 See [Visual QA](/docs/guides/visual-qa) for the full capture-and-review loop.

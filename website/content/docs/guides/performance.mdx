@@ -11,7 +11,7 @@ The `swiftui-performance-audit` reference workflow classifies the symptom and re
 
 ## 2. Capture when the code is not enough
 
-- **CPU / latency**: ETTrace, one trace per user-visible flow, symbolized against the dSYMs of the exact installed build; analyze the processed output, not raw stacks.
+- **CPU / latency**: [ETTrace](https://github.com/EmergeTools/ETTrace), one trace per user-visible flow, symbolized against the [dSYMs](https://developer.apple.com/documentation/xcode/building-your-app-to-include-debugging-information) of the exact installed build; analyze the processed output, not raw stacks.
 - **Memory / leaks**: a leaks memgraph from the running app, then prove the same ownership path disappears after the fix.
 
 Both workflows pair with the debugger workflow for build, install, launch, UI driving, logs, and screenshots.

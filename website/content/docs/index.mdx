@@ -7,9 +7,9 @@ An OpenCode agent can read Swift, edit it and reason about it. What it cannot do
 
 opencode-apple-dev is an OpenCode V2 plugin that adds those abilities to a session for iOS and macOS work. It registers:
 
-- **Eight tools** under the `apple` namespace: project discovery, simulator control, UI driving, screenshots, contact sheets, builds, tests, and an evidence ledger.
-- **Eleven skills** that load automatically when the task matches them: the core workflow plus debugging, previews, visual QA, performance, leaks, SwiftUI patterns, refactoring, App Intents, and Liquid Glass.
-- **An `apple-dev` agent and an `/apple` command** so the same workflow is available as a primary agent or a one-shot request.
+- **[Eight tools](/docs/reference/tools)** under the `apple` namespace: project discovery, simulator control, UI driving, screenshots, contact sheets, builds, tests, and an evidence ledger.
+- **[Eleven skills](/docs/learn/skills)** that load automatically when the task matches them: the core workflow plus debugging, previews, visual QA, performance, leaks, SwiftUI patterns, refactoring, App Intents, and Liquid Glass.
+- **An [`apple-dev` agent](/docs/reference/agent) and an [`/apple` command](/docs/reference/command)** so the same workflow is available as a primary agent or a one-shot request.
 
 Nothing is hard-coded to one repository. The plugin finds the Xcode project or `Package.swift`, the project's own build wrapper, and its QA directory at runtime, then uses them.
 
@@ -17,7 +17,7 @@ Nothing is hard-coded to one repository. The plugin finds the Xcode project or `
 
 - [OpenCode V2](https://opencode.ai) with the V2 plugin API (`@opencode/plugin` 2.x).
 - macOS and Xcode for build, simulator, and test work. The plugin loads on other platforms, but the Apple tools need Xcode's command-line tools.
-- Optional tools unlock extra paths: Orca for UI driving, ImageMagick for contact sheets, XcodeBuildMCP for MCP-based UI automation, ETTrace and Instruments for profiling.
+- Optional tools unlock extra paths: [Orca](https://orca.dev/docs/cli/overview#mobile-emulator) for UI driving, [ImageMagick](https://imagemagick.org) for contact sheets, [XcodeBuildMCP](https://github.com/getsentry/XcodeBuildMCP) for MCP-based UI automation, [ETTrace](https://github.com/EmergeTools/ETTrace) and [Instruments](https://developer.apple.com/documentation/xcode) for profiling.
 
 ## Start here
 

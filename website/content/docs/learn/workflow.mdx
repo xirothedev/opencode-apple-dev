@@ -5,15 +5,15 @@ description: The seven phases every request follows, and the gates between them.
 
 The plugin's core idea is a fixed loop for Apple app work. It is ordered on purpose: prove correctness first, then prove the UI, then measure performance.
 
-| Phase          | What happens                                                                                                                                     |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1. Discover    | Read `AGENTS.md` and project docs, find the Xcode project or `Package.swift`, the build wrapper, simulator availability, and recent git history. |
-| 2. Plan        | State the change, the files involved, the verification plan, and acceptance criteria. Pause for approval unless the user asked for auto mode.    |
-| 3. Implement   | Small, reviewable patches that match the surrounding code style.                                                                                 |
-| 4. Verify      | Build, then run the narrowest tests that cover the change. Parse `xcresult` output when available.                                               |
-| 5. Visual QA   | Drive the real flow on a simulator, capture screenshots or video, compose a contact sheet, and inspect it.                                       |
-| 6. Performance | Only after correctness: code-first review, then ETTrace or memgraph evidence with before/after numbers.                                          |
-| 7. Report      | Summary, evidence paths, what passed, and what remains unverified.                                                                               |
+| Phase          | What happens                                                                                                                                          |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Discover    | Read `AGENTS.md` and project docs, find the Xcode project or `Package.swift`, the build wrapper, simulator availability, and recent git history.      |
+| 2. Plan        | State the change, the files involved, the verification plan, and acceptance criteria. Pause for approval unless the user asked for auto mode.         |
+| 3. Implement   | Small, reviewable patches that match the surrounding code style.                                                                                      |
+| 4. Verify      | Build, then run the narrowest tests that cover the change. Parse [`xcresult`](https://developer.apple.com/documentation/xcode) output when available. |
+| 5. Visual QA   | Drive the real flow on a simulator, capture screenshots or video, compose a contact sheet, and inspect it.                                            |
+| 6. Performance | Only after correctness: code-first review, then [ETTrace](https://github.com/EmergeTools/ETTrace) or memgraph evidence with before/after numbers.     |
+| 7. Report      | Summary, evidence paths, what passed, and what remains unverified.                                                                                    |
 
 ## The gates
 

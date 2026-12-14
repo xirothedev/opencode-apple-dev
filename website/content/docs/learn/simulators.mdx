@@ -13,17 +13,17 @@ The simulator is the agent's eyes and hands. Three tools cover it:
 
 ## Two layers
 
-- **simctl** is always available with Xcode. It handles device lifecycle, app installation, launching, termination, URLs, and appearance.
-- **Orca** adds real UI driving: reading the accessibility tree, tapping at normalized coordinates, typing, gestures, hardware buttons, and rotation. When Orca is not installed, those actions return a hint instead of pretending to work.
+- **[simctl](https://developer.apple.com/documentation/xcode/running-your-app-in-simulator-or-on-a-device)** is always available with [Xcode](https://developer.apple.com/xcode/). It handles device lifecycle, app installation, launching, termination, URLs, and appearance.
+- **[Orca](https://orca.dev/docs/cli/overview#mobile-emulator)** adds real UI driving: reading the accessibility tree, tapping at normalized coordinates, typing, gestures, hardware buttons, and rotation. When Orca is not installed, those actions return a hint instead of pretending to work.
 
-If Orca is unavailable, the agent can still fall back to XcodeBuildMCP UI tools when that MCP server is configured, or cover the interaction with an XCUITest.
+If Orca is unavailable, the agent can still fall back to [XcodeBuildMCP](https://github.com/getsentry/XcodeBuildMCP) UI tools when that MCP server is configured, or cover the interaction with an [XCUITest](https://developer.apple.com/documentation/xctest).
 
 ## Captures
 
-[`apple_screenshot`](/docs/reference/tools#apple_screenshot) writes into the project's QA directory (or `docs/qa/<date>/`) and returns the path. [`apple_contact_sheet`](/docs/reference/tools#apple_contact_sheet) tiles several captures into one image for review; it needs ImageMagick.
+[`apple_screenshot`](/docs/reference/tools#apple_screenshot) writes into the project's [QA directory](/docs/learn/project-detection) (or `docs/qa/<date>/`) and returns the path. [`apple_contact_sheet`](/docs/reference/tools#apple_contact_sheet) tiles several captures into one image for review; it needs [ImageMagick](https://imagemagick.org).
 
 Recorded captures are added to the [evidence ledger](/docs/learn/evidence) automatically.
 
 ## Previews
 
-SwiftUI package previews and a browser mirror of the simulator are covered by the preview workflow that ships with the plugin; see the [ios-preview-browser reference](/docs/reference/skills#ios-preview-browser).
+[SwiftUI](https://developer.apple.com/documentation/swiftui) package previews and a browser mirror of the simulator are covered by the preview workflow that ships with the plugin; see the [ios-preview-browser reference](/docs/reference/skills#ios-preview-browser).
