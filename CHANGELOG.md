@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Release workflow publishes with npm OIDC trusted publishing instead of a long-lived token.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added
