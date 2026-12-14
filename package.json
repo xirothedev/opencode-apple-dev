@@ -1,0 +1,24 @@
+{
+  "name": "opencode-apple-dev",
+  "version": "0.1.0",
+  "description": "Apple platform (iOS/macOS) product development workflow for OpenCode: build, test, visual QA, performance.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "skills"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.5.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "@types/node": "^24.0.0"
+  },
+  "license": "MIT"
+}
