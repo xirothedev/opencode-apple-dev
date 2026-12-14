@@ -2,6 +2,8 @@
 
 Unit tests prove the plugin's helpers work. Evals measure what the agent actually does when it uses the plugin: which tools it picks, in what order, what it claims, and what it costs.
 
+The per-scenario input/output contract (scenario fields, assertion types, report files) is documented in [evals/README.md](../evals/README.md).
+
 ## What is measured
 
 | Dimension           | Question                                                        | How                                             |
