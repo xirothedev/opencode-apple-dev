@@ -69,18 +69,12 @@ Keep commits focused; a pull request may contain several logical commits.
 
 ## Releasing
 
-Releases are automated with [release-please](https://github.com/googleapis/release-please):
+Releases are automated with [changesets](https://github.com/changesets/changesets):
 
-1. Merge changes to `main` with Conventional Commit messages (`feat:`, `fix:`, ...).
-2. The bot opens a release PR that updates `CHANGELOG.md`, `package.json` and `.release-please-manifest.json`.
-3. Merging that PR creates the `vX.Y.Z` tag and GitHub Release; the same workflow then publishes to npm through OIDC trusted publishing.
+1. Every user-facing change comes with a changeset: run `bun run changeset`, pick the bump (`patch`/`minor`/`major`) and describe the change, then commit the generated `.changeset/*.md` with the PR.
+2. The release workflow opens or updates a **Version Packages** PR that applies every pending changeset (`changeset version`: bumps `package.json` and prepends to `CHANGELOG.md`).
+3. Merging that PR leaves no pending changesets, so the same workflow publishes to npm through OIDC trusted publishing (`release.yml`, environment `npm`), creates the `vX.Y.Z` tag and the GitHub Release.
 
-The release PR is auto-merged when the repo allows auto-merge. Because a merge performed with `GITHUB_TOKEN` does not trigger new workflow runs, follow it with:
+Do not edit `CHANGELOG.md` by hand and do not bump the version in a feature PR; both are done by `changeset version`.
 
-```sh
-gh workflow run release.yml --ref main
-```
-
-A repository-scoped token (a `RELEASE_TOKEN` secret used by the auto-merge step) removes that manual step.
-
-Local helpers: `bun run changelog add <type> "<message>"` appends to Unreleased, `bun run changelog check` validates the file, and `bun scripts/release.ts <patch|minor|major>` is an offline manual fallback.
+Local commands: `bun run changeset` records a change, `bun run version` applies pending changesets, `bun run release` typechecks, tests and publishes.
