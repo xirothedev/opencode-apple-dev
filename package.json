@@ -22,7 +22,8 @@
     "bench": "bun evals/src/bench.ts",
     "prepare": "husky",
     "diagrams": "bun scripts/render-diagrams.ts",
-    "changelog": "bun scripts/changelog.ts"
+    "changelog": "bun scripts/changelog.ts",
+    "coverage": "bun test --coverage"
   },
   "dependencies": {
     "@opencode/plugin": "^2.5.1"
@@ -43,5 +44,22 @@
   "homepage": "https://github.com/xirothedev/opencode-apple-dev",
   "bugs": {
     "url": "https://github.com/xirothedev/opencode-apple-dev/issues"
+  },
+  "author": "xirothedev",
+  "keywords": [
+    "opencode",
+    "plugin",
+    "apple",
+    "ios",
+    "macos",
+    "swiftui",
+    "xcodebuild",
+    "simulator",
+    "agent",
+    "qa"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

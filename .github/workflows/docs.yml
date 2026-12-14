@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: docs-${{ github.ref }}
@@ -39,13 +40,19 @@ jobs:
         run: bun run diagrams
 
       - name: Commit regenerated diagrams
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ -z "$(git status --porcelain docs/diagrams)" ]; then
             echo "diagrams already up to date"
             exit 0
           fi
+          branch="docs/regenerate-diagrams-${{ github.run_id }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
           git add docs/diagrams
           git commit --no-verify -m "docs: regenerate architecture diagrams"
-          git push
+          git push -u origin "$branch"
+          gh pr create --base main --head "$branch" --title "docs: regenerate architecture diagrams" --body "Automated diagram update from ${{ github.sha }}."
+          gh pr merge --squash --auto "$branch"

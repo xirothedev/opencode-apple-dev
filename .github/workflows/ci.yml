@@ -34,6 +34,9 @@ jobs:
       - name: Test
         run: bun test
 
+      - name: Coverage
+        run: bun run coverage
+
       - name: Lint workflows
         uses: raven-actions/actionlint@v2
 
