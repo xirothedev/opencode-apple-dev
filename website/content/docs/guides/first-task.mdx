@@ -1,0 +1,37 @@
+---
+title: Run your first task
+description: A safe request to start with, what the agent should do, and how to read the result.
+---
+
+## Start with inspection
+
+Open the project in OpenCode and run:
+
+```text
+/apple inspect this project and tell me what you found. Do not build yet.
+```
+
+Expected behavior: the agent calls [`apple_project_info`](/docs/reference/tools#apple_project_info), reads `AGENTS.md` and project docs, and reports the Xcode project or workspace, `Package.swift`, build wrapper, QA directory, and any missing tools. Nothing is edited.
+
+## Then a real loop
+
+```text
+/apple build the app for the booted simulator, run the unit tests, and capture the main screen. Report evidence paths.
+```
+
+The agent should discover, plan (and pause for your approval unless you asked for auto mode), build through your wrapper or `xcodebuild`, run tests, boot or reuse a simulator, install and launch, capture a screenshot, and report paths. See the [workflow](/docs/learn/workflow).
+
+## Then a UI change
+
+```text
+/apple fix the empty state on the expenses screen: it should show an icon, a title, and a primary button. Then capture it in light and dark mode.
+```
+
+Give acceptance criteria. The agent plans against them, implements, and verifies.
+
+## Tips
+
+- One request per loop keeps the plan and evidence readable.
+- Name the simulator or destination when several exist.
+- Ask for artifacts explicitly ("report evidence paths") if you want them in the summary.
+- If a tool is missing, the agent should say what it unlocks instead of silently skipping it - see [Integrations](/docs/learn/integrations).

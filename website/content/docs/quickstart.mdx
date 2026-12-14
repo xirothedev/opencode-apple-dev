@@ -1,0 +1,59 @@
+---
+title: Quick start
+description: Install the plugin, confirm it loaded, and run a first Apple development request.
+---
+
+## 1. Install
+
+With OpenCode V2, install the published package into your global configuration:
+
+```sh
+opencode plugin add opencode-apple-dev
+```
+
+To scope it to one project instead, add it to that project's `opencode.jsonc`:
+
+```jsonc title="opencode.jsonc"
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["opencode-apple-dev"],
+}
+```
+
+`plugins` is the V2 field. See [Install the plugin](/docs/guides/install) for version pins, local checkouts, and project scope.
+
+## 2. Confirm it loaded
+
+```sh
+opencode plugin list
+```
+
+The entry should appear as a package plugin. OpenCode watches configuration files and reloads plugins on save, so no restart is needed; use `/reload` if something looks stale.
+
+## 3. Run a request
+
+Open your Apple project in OpenCode and ask for a safe first task:
+
+```text
+/apple inspect this project and tell me what you found. Do not build yet.
+```
+
+The agent calls [`apple_project_info`](/docs/reference/tools#apple_project_info), reports the Xcode project or workspace, `Package.swift`, the build wrapper, and the QA directory, and stops before changing anything.
+
+Then try a real loop:
+
+```text
+/apple build the app, run the unit tests, and capture the main screen. Report what passed.
+```
+
+## Requirements
+
+- macOS with Xcode and a simulator for build, test, and capture.
+- A project with an `.xcodeproj`, `.xcworkspace`, or `Package.swift`, or pass the project/workspace and scheme explicitly.
+- Optional: Orca for UI driving, ImageMagick for contact sheets.
+
+## Next
+
+- Read the [workflow](/docs/learn/workflow) concept.
+- Learn how to [update](/docs/guides/update) or [uninstall](/docs/guides/uninstall) the plugin.
+- Browse the [tool reference](/docs/reference/tools).

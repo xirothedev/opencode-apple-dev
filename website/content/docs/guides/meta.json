@@ -1,0 +1,15 @@
+{
+  "title": "Guides",
+  "pages": [
+    "index",
+    "install",
+    "update",
+    "uninstall",
+    "first-task",
+    "attach-to-a-project",
+    "visual-qa",
+    "performance",
+    "troubleshooting",
+    "contribute"
+  ]
+}

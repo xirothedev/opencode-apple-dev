@@ -1,0 +1,39 @@
+---
+title: Command
+description: The /apple slash command.
+---
+
+## `/apple`
+
+```text
+/apple <request>
+```
+
+| Field       | Value                                                     |
+| ----------- | --------------------------------------------------------- |
+| Name        | `apple`                                                   |
+| Description | Run the full Apple app development workflow for a request |
+| Argument    | The request text, appended after a workflow instruction   |
+
+The command does not run tools itself. It sends a session prompt that reads:
+
+```text
+Use the apple-dev workflow for this request:
+
+<your request>
+```
+
+So it behaves like typing the request with the workflow instruction, in whatever agent is currently selected.
+
+## Examples
+
+```text
+/apple inspect this project and tell me what you found
+/apple build and test the app, then capture the settings screen
+/apple fix the clipped title and prove it with light and dark screenshots
+```
+
+## Related
+
+- [`apple-dev` agent](/docs/reference/agent)
+- [Invocation](/docs/learn/invocation)

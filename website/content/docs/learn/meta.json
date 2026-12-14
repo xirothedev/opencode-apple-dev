@@ -1,0 +1,14 @@
+{
+  "title": "Learn",
+  "pages": [
+    "index",
+    "workflow",
+    "invocation",
+    "project-detection",
+    "build-queue",
+    "simulators",
+    "evidence",
+    "skills",
+    "integrations"
+  ]
+}

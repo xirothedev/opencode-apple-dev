@@ -1,0 +1,22 @@
+---
+title: Troubleshoot
+description: Common symptoms, their causes, and the shortest fix.
+---
+
+| Symptom                                      | Likely cause                                                          | Fix                                                                                                                         |
+| -------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Plugin tools are missing                     | Not loaded, or wrong config field                                     | `opencode plugin list`; use `plugins` (V2), then `/reload`.                                                                 |
+| `/apple` command is missing                  | Plugin not loaded                                                     | Same as above.                                                                                                              |
+| "No Xcode project/workspace or scheme found" | Opened outside the project root, or no scheme                         | Run from the project root or pass `project`/`workspace` and `scheme` to [`apple_build`](/docs/reference/tools#apple_build). |
+| "No booted simulator and no udid given"      | No device booted                                                      | [`apple_sim`](/docs/reference/tools#apple_sim) `list`, then `boot`.                                                         |
+| UI actions return a hint instead of acting   | Orca not installed                                                    | Install Orca, configure XcodeBuildMCP, or use an XCUITest; see [Integrations](/docs/learn/integrations).                    |
+| Contact sheet fails                          | ImageMagick missing                                                   | `brew install imagemagick`.                                                                                                 |
+| Builds seem to wait                          | Build queue is serialized by design                                   | Let the current build finish; see [Build queue](/docs/learn/build-queue).                                                   |
+| Build uses `xcodebuild`, not your script     | Wrapper is not at `Tools/ios.sh`, `tools/ios.sh`, or `scripts/ios.sh` | Move or symlink it, or pass the arguments explicitly.                                                                       |
+| Captures land in an unexpected folder        | No QA directory exists, so the default is used                        | Create `docs/qa` (or `.opencode/qa` / `qa`).                                                                                |
+| Everything Apple fails on Linux              | No Xcode command-line tools                                           | Use macOS for build, simulator, and test work.                                                                              |
+| Plugin loads but an old version runs         | Version pin or stale package                                          | `opencode plugin check opencode-apple-dev`, then `update`.                                                                  |
+
+## Getting better logs
+
+Run OpenCode with `--print-logs --log-level debug` when a plugin fails to load, and include the first error rather than the whole log in a report.

@@ -1,0 +1,121 @@
+---
+title: Tools
+description: Every tool the plugin adds under the apple namespace.
+---
+
+All eight tools live in the `apple` namespace and are Code Mode enabled, so they are callable as `apple_<name>` from an agent. Argument schemas are JSON Schema with `additionalProperties: false`.
+
+## apple_project_info
+
+Detect the Apple project in the working directory.
+
+- **Input:** none.
+- **Returns:** JSON with `root`, and when found `xcodeproj`, `xcworkspace`, `packageSwift`, `wrapper`, `qaDir`.
+- **Detection:** Xcode projects and workspaces within 3 directory levels, `Package.swift` within 2, skipping hidden directories and `node_modules`, `DerivedData`, `.build`, `.git`, `references`, `build`. The wrapper is the first of `Tools/ios.sh`, `tools/ios.sh`, `scripts/ios.sh`. The QA directory is the first of `docs/qa`, `.opencode/qa`, `qa`.
+- **Use it first** in a task; [Project detection](/docs/learn/project-detection) explains why.
+
+## apple_sim
+
+Control an iOS simulator through `simctl`.
+
+| Argument   | Type   | Required                  | Meaning                                                                  |
+| ---------- | ------ | ------------------------- | ------------------------------------------------------------------------ |
+| `action`   | enum   | yes                       | `list`, `boot`, `shutdown`, `install`, `launch`, `terminate`, `open_url` |
+| `udid`     | string | no                        | Device to act on; defaults to the first booted device                    |
+| `app`      | string | for `install`             | Path to the `.app`                                                       |
+| `bundleId` | string | for `launch`, `terminate` | App bundle identifier                                                    |
+| `url`      | string | for `open_url`            | URL to open                                                              |
+
+- `list` runs `xcrun simctl list devices available`.
+- Other actions target `udid` or the first booted device; with neither, the tool returns a message instead of guessing.
+- `boot` does not pick a shut-down device for you: pass its UDID.
+- Returns the command output, with the exit code when it fails.
+
+## apple_ui
+
+Drive the simulator UI. Orca-backed actions use Orca's emulator; `open_url` and `appearance` always use `simctl`.
+
+| Argument      | Type   | Meaning                                                                                                                   |
+| ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `action`      | enum   | `ax`, `tap`, `type`, `gesture`, `button`, `rotate`, `attach`, `kill`, `list`, `devices`, `exec`, `open_url`, `appearance` |
+| `x`, `y`      | number | Normalized 0..1 coordinates for `tap`                                                                                     |
+| `text`        | string | Text for `type`                                                                                                           |
+| `gesture`     | string | JSON begin/move/end points for `gesture`                                                                                  |
+| `button`      | string | Hardware button, for example `home` or `side_button`                                                                      |
+| `orientation` | string | For `rotate`, for example `landscape_left`                                                                                |
+| `device`      | string | Simulator name or UDID passed to Orca as `--device`                                                                       |
+| `command`     | string | Raw serve-sim command for `exec`                                                                                          |
+| `url`         | string | For `open_url`                                                                                                            |
+| `appearance`  | enum   | `light` or `dark`; defaults to `dark`                                                                                     |
+| `udid`        | string | Target for the simctl actions                                                                                             |
+
+- Orca is resolved from `ORCA_CLI_COMMAND`, an `orca-dev` checkout, or an `orca` binary; on Linux a bare `orca` is ignored because it can be the screen reader. See [Environment](/docs/reference/environment).
+- Without Orca, `list` and `devices` fall back to `simctl list devices`; other UI actions return a hint describing XcodeBuildMCP or XCUITest alternatives.
+- Orca calls time out after 120 seconds.
+
+## apple_screenshot
+
+Capture the booted (or given) simulator to a file.
+
+| Argument | Type   | Meaning                                   |
+| -------- | ------ | ----------------------------------------- |
+| `udid`   | string | Device; defaults to the first booted one  |
+| `path`   | string | Output file; defaults to the QA directory |
+
+The default path is `<qaDir>/<YYYY-MM-DD>/shot-<timestamp>.png`, where `qaDir` is the detected QA directory or `docs/qa`. Parent directories are created. Returns the path on success, or the command output on failure. The path is recorded in the [evidence ledger](/docs/learn/evidence).
+
+## apple_contact_sheet
+
+Tile several images into one sheet for review.
+
+| Argument  | Type     | Required | Meaning                      |
+| --------- | -------- | -------- | ---------------------------- |
+| `images`  | string[] | yes      | Image paths                  |
+| `output`  | string   | yes      | Output image path            |
+| `columns` | number   | no       | Tiles per row, default 4     |
+| `width`   | number   | no       | Thumbnail width, default 320 |
+
+Runs `magick montage <images> -tile <columns>x -geometry <width>x+4+4 -background #666666 <output>`. Requires ImageMagick; on failure it returns the install hint and stderr. The output path is recorded in the evidence ledger.
+
+## apple_build
+
+Build the app through the project wrapper or `xcodebuild`. Serialized by the [build queue](/docs/learn/build-queue).
+
+| Argument      | Type    | Meaning                                                                       |
+| ------------- | ------- | ----------------------------------------------------------------------------- |
+| `scheme`      | string  | Scheme to build                                                               |
+| `destination` | string  | `xcodebuild` destination, for example `platform=iOS Simulator,name=iPhone 16` |
+| `project`     | string  | `.xcodeproj` path; overrides detection                                        |
+| `workspace`   | string  | `.xcworkspace` path; takes precedence over the project                        |
+| `release`     | boolean | `Release` configuration instead of `Debug`, or `--release` for the wrapper    |
+| `force`       | boolean | Pass `--force` to the wrapper                                                 |
+
+- With a wrapper: `Tools/ios.sh build [--force] [--release]` (whichever wrapper was detected), run from the project root.
+- Without one: `xcodebuild` with the workspace or project, `-scheme`, `-configuration Debug` or `Release`, an optional destination, then `build`; 30-minute timeout.
+- Needs a detected project/workspace and a scheme (passed or discovered by the agent); otherwise it explains what is missing.
+
+## apple_test
+
+Run tests through the wrapper or `xcodebuild`. Serialized by the build queue.
+
+| Argument      | Type     | Meaning                                       |
+| ------------- | -------- | --------------------------------------------- |
+| `scheme`      | string   | Scheme to test                                |
+| `destination` | string   | `xcodebuild` destination                      |
+| `onlyTesting` | string[] | Test identifiers                              |
+| `all`         | boolean  | Ask the wrapper to run the whole suite        |
+| `keepBooted`  | boolean  | Ask the wrapper to leave the simulator booted |
+
+- With a wrapper: `test` plus `--all` or repeated `--only-testing <id>`, and optional `--keep-booted`; it requires `all` or at least one `onlyTesting` id.
+- Without one: `xcodebuild ... -scheme ... [-destination ...] test [-only-testing:<id>...]`, with a 60-minute timeout.
+- Needs a scheme and a project/workspace.
+
+## apple_evidence
+
+List or summarize the QA evidence recorded in this session.
+
+| Argument | Type | Required | Meaning                                    |
+| -------- | ---- | -------- | ------------------------------------------ |
+| `action` | enum | yes      | `list` every artifact or `summary` by kind |
+
+Returns JSON: entries with `kind`, `path`, `at`, optional `note`, or a summary with `total` and per-kind groups. The ledger lives in session storage and is fed by the screenshot and contact-sheet hook. See [Evidence](/docs/learn/evidence).

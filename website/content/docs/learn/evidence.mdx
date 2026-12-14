@@ -1,0 +1,37 @@
+---
+title: Evidence
+description: The artifact gate - no success claim without something that proves it.
+---
+
+An agent can say "the build passed" without anything having passed. The plugin makes that impossible to do honestly by requiring an artifact for every success claim, and by keeping a ledger of what was captured.
+
+## The artifact gate
+
+Before reporting success, the agent must be able to point at one of:
+
+- a test or build result (including parsed `xcresult` output),
+- a log,
+- a screenshot or video,
+- a contact sheet,
+- a performance profile or memgraph,
+- a written report that cites the above.
+
+If it cannot, it reports the work as unverified instead.
+
+## The evidence ledger
+
+Captures are recorded in session storage as entries with a kind, a path, and a timestamp. [`apple_screenshot`](/docs/reference/tools#apple_screenshot) and [`apple_contact_sheet`](/docs/reference/tools#apple_contact_sheet) are recorded automatically after a successful call. [`apple_evidence`](/docs/reference/tools#apple_evidence) lists the entries or summarizes them by kind:
+
+```text
+/apple summarize the evidence you captured in this session
+```
+
+Kinds: `screenshot`, `video`, `contact-sheet`, `test`, `build`, `profile`, `memgraph`, `report`.
+
+The ledger is stored per plugin instance under one storage key, so concurrent writes from different instances can race; entries from one session are consistent.
+
+## Where files go
+
+QA artifacts go under the project's QA directory (`docs/qa`, `.opencode/qa`, or `qa`) in a date subfolder; when none exists, the default is `docs/qa/<date>/`. The ledger stores paths, not copies.
+
+See [Visual QA](/docs/guides/visual-qa) for the full capture-and-review loop.

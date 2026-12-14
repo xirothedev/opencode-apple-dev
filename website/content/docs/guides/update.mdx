@@ -1,0 +1,54 @@
+---
+title: Update the plugin
+description: Use the OpenCode updater for package plugins, or move a version pin.
+---
+
+OpenCode owns the installed files, so updates go through it rather than through a manual `npm install`.
+
+## Check for updates
+
+```sh
+opencode plugin check
+```
+
+Pass a target to check one plugin:
+
+```sh
+opencode plugin check opencode-apple-dev
+```
+
+## Update
+
+```sh
+opencode plugin update
+```
+
+Or update one plugin:
+
+```sh
+opencode plugin update opencode-apple-dev
+```
+
+Then confirm the version:
+
+```sh
+opencode plugin list
+```
+
+## If you pinned a version
+
+A config entry like `opencode-apple-dev@0.3.1` stays on that version. Edit the entry in `opencode.jsonc` to the version you want (or drop the suffix to follow the latest), then reload with `/reload`. `plugin update` manages the installed package; it does not rewrite your pin.
+
+## If you use a local checkout
+
+```sh
+cd /path/to/opencode-apple-dev
+git pull
+bun install
+```
+
+Reload OpenCode afterwards.
+
+## Do not confuse it with OpenCode's own upgrade
+
+`opencode upgrade` updates OpenCode itself. `opencode plugin update` updates plugins. Use the plugin command for this package.

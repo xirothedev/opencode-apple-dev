@@ -1,0 +1,18 @@
+---
+title: Build queue
+description: One Xcode build at a time, per plugin instance, in arrival order.
+---
+
+Xcode builds are heavy. Two builds at once can saturate the machine, fight over derived data, and make timing evidence meaningless. The plugin therefore routes [`apple_build`](/docs/reference/tools#apple_build) and [`apple_test`](/docs/reference/tools#apple_test) through one serialized queue:
+
+- Tasks start in arrival order (FIFO), one at a time.
+- A failed task settles its own promise and does not block the tasks behind it.
+- The queue belongs to the plugin instance, so it covers every session tool call served by that instance.
+
+## What this means for you
+
+- If you fire several builds, expect them to run one after another, not in parallel.
+- Timings are comparable because the machine is not running two Xcode jobs.
+- A hung build still occupies the queue until it finishes or is cancelled; stop it rather than stacking more work.
+
+The queue never changes a build's arguments or output - it only decides when it starts.

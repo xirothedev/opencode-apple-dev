@@ -1,0 +1,33 @@
+---
+title: Profile performance
+description: Measure only after correctness, with one trace per flow and before/after numbers.
+---
+
+Performance work in this plugin is evidence-driven and comes last: tests and visual QA pass first.
+
+## 1. Start with the code
+
+The `swiftui-performance-audit` reference workflow classifies the symptom and reviews the code first: expensive view bodies, unstable identity in lists, broad observation, layout thrash, synchronous work on the main actor. Many problems are visible without a profiler.
+
+## 2. Capture when the code is not enough
+
+- **CPU / latency**: ETTrace, one trace per user-visible flow, symbolized against the dSYMs of the exact installed build; analyze the processed output, not raw stacks.
+- **Memory / leaks**: a leaks memgraph from the running app, then prove the same ownership path disappears after the fix.
+
+Both workflows pair with the debugger workflow for build, install, launch, UI driving, logs, and screenshots.
+
+## 3. Compare before and after
+
+Keep the same device, build configuration, and flow. Report numbers and artifact paths, not impressions.
+
+## Rules
+
+- Ask before profiling that modifies the app target, and revert temporary changes.
+- One captured flow per trace.
+- Do not profile a build that cannot pass its tests.
+
+```text
+/apple the expenses list stutters while scrolling. Audit the code first, then profile one scroll flow if needed.
+```
+
+Details: [ETTrace skill](/docs/reference/skills#ios-ettrace-performance), [memgraph skill](/docs/reference/skills#ios-memgraph-leaks), [SwiftUI performance audit](/docs/reference/skills#swiftui-performance-audit).

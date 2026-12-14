@@ -1,0 +1,81 @@
+---
+title: Install the plugin
+description: Global or project scope, version pins, and local checkouts for OpenCode V2.
+---
+
+## Before you start
+
+- OpenCode V2 is installed (`opencode --version`).
+- For build, simulator, or test work: macOS with Xcode and at least one simulator runtime.
+- Bun is not required on your side: OpenCode runs plugins in its own runtime.
+
+## Install globally
+
+The CLI writes to your global OpenCode configuration:
+
+```sh
+opencode plugin add opencode-apple-dev
+```
+
+Verify:
+
+```sh
+opencode plugin list
+```
+
+## Install for one project
+
+The CLI always targets the global configuration, so use the project config when you want the plugin only in one repository. Create or edit `opencode.jsonc` at the project root:
+
+```jsonc title="opencode.jsonc"
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["opencode-apple-dev"],
+}
+```
+
+`plugins` is the V2 field name. OpenCode merges global and project configuration and reloads on save; use `/reload` to force a reload.
+
+## Pin a version
+
+An entry can carry a version:
+
+```jsonc
+{
+  "plugins": ["opencode-apple-dev@0.3.1"],
+}
+```
+
+Pinning is useful for reproducible team setups. [Update the plugin](/docs/guides/update) explains how to move the pin.
+
+## Use a local checkout
+
+For development, point the config at the checkout instead of npm:
+
+```jsonc
+{
+  "plugins": ["/Users/you/workspace/opencode-apple-dev"],
+}
+```
+
+Relative paths (`./plugins/local`) and `file://` URLs are accepted too. Run `bun install` in the checkout first so its dependencies exist.
+
+The plugin takes no options, so the `{ "package": "...", "options": {} }` form adds nothing here.
+
+## Optional: add XcodeBuildMCP
+
+For MCP-based simulator UI automation alongside Orca:
+
+```sh
+opencode mcp add xcodebuildmcp --global -- bunx xcodebuildmcp@latest mcp
+```
+
+The plugin works without it; see [Integrations](/docs/learn/integrations).
+
+## Check the install
+
+1. `opencode plugin list` shows the plugin.
+2. Open a session and ask: `/apple inspect this project and tell me what you found`.
+3. The agent should call [`apple_project_info`](/docs/reference/tools#apple_project_info) and report paths.
+
+If it does not load, see [Troubleshooting](/docs/guides/troubleshooting).

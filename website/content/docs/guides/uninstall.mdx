@@ -1,0 +1,42 @@
+---
+title: Uninstall the plugin
+description: Remove it from global or project configuration and confirm it is gone.
+---
+
+## Global install
+
+```sh
+opencode plugin remove opencode-apple-dev
+```
+
+## Project install
+
+Remove the entry from `opencode.jsonc`:
+
+```jsonc
+{
+  "plugins": ["opencode-apple-dev"],
+}
+```
+
+If you added other plugins, delete only this entry.
+
+## Local checkout
+
+Remove the path entry from `plugins` and delete the checkout whenever you like. Nothing in the plugin writes to your project outside the QA directory.
+
+## Confirm
+
+```sh
+opencode plugin list
+```
+
+The plugin should be gone. Reload the session with `/reload`; its tools, skills, agent, and `/apple` command disappear with it.
+
+## What stays
+
+- QA artifacts already written to `docs/qa`, `.opencode/qa`, or `qa`.
+- The evidence ledger entries for past sessions (session storage, not files).
+- Your Xcode project, untouched.
+
+Delete the QA artifacts yourself if you no longer need them.

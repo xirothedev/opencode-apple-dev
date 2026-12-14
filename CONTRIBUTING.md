@@ -35,6 +35,19 @@ bun evals/src/bench.ts --tag static --repeat 2
 
 Run the relevant scenario when a change affects agent behavior (tool selection, prompts, skills). Results are written to `evals/results/`, which is gitignored - attach the report to the pull request instead of committing it.
 
+## Documentation
+
+The user documentation is a Fumadocs site in `website/`, with content in `website/content/docs`:
+
+```sh
+cd website
+bun install
+bun run check:docs   # links, anchors, reference coverage, cross-links, frontmatter
+bun run build
+```
+
+Keep the structure: a quick start first, Learn for concepts in learning order, Guides for one task per page, and Reference for every tool, skill, agent, command and environment variable. Put a fact in one home and link to it from everywhere else.
+
 ## Commit conventions
 
 Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`, in the imperative mood. Common types are `feat`, `fix`, `docs`, `test`, `refactor`, `chore` and `ci`.

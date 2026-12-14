@@ -1,0 +1,34 @@
+---
+title: Agent
+description: The apple-dev primary agent and the workflow prompt it runs.
+---
+
+## `apple-dev`
+
+| Field       | Value                                                                                                                        |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Name        | `apple-dev`                                                                                                                  |
+| Mode        | primary                                                                                                                      |
+| Description | Apple platform product development workflow for iOS and macOS: plan, implement, build, test, visual QA, performance, report. |
+| Prompt      | The seven-phase workflow plus operating rules (see below).                                                                   |
+
+Select it as the session's primary agent when you want the whole session to stay in Apple development mode. It is not required for the tools to work: the tools are registered for the session regardless of the selected agent.
+
+## The system prompt
+
+The prompt asks the agent to:
+
+1. **Discover** - read project docs, find the Xcode project or `Package.swift`, the wrapper, simulator availability, and recent history.
+2. **Plan** - state the change, files, verification plan, and acceptance criteria; pause for approval unless in auto mode.
+3. **Implement** - small patches in the surrounding style.
+4. **Verify** - build, then run the narrowest tests; parse `xcresult` when available.
+5. **Visual QA** - drive the real flow, capture, compose, inspect, compare with design references.
+6. **Performance** - only after correctness, with before/after evidence.
+7. **Report** - summary, evidence paths, what passed, what is unverified.
+
+Rules include: never claim success without an artifact, one captured flow per trace, prefer the project wrapper, ask before invasive profiling and revert temporary changes, keep QA evidence in the project's directory, and run one build at a time.
+
+## Related
+
+- [Workflow](/docs/learn/workflow), [Invocation](/docs/learn/invocation)
+- [`/apple` command](/docs/reference/command)

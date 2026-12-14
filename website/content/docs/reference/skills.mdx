@@ -1,0 +1,50 @@
+---
+title: Skills
+description: The eleven bundled skills, what each covers, and when it loads.
+---
+
+Skills are Markdown instructions registered at setup with `autoinvoke: true`. The model sees each description and loads the body when a task matches. IDs are the directory names under `skills/`.
+
+## apple-dev
+
+**Apple App Workflow.** The seven-phase loop for iOS and macOS work: discover, plan, patch, build, test, visual QA, performance, report. It is the default loop for any Apple app change and the workflow behind `/apple`. See [Workflow](/docs/learn/workflow).
+
+## ios-debugger
+
+**iOS Debugger.** Build, run, and debug on the simulator: find a booted device, drive its UI, capture screenshots and logs, and diagnose runtime behavior. Use it when an app needs to be launched or inspected.
+
+## ios-preview-browser
+
+**iOS Preview Browser.** Mirror the simulator into the in-app browser and render SwiftUI package previews with hot reload. Use it when you want to watch or interact with the simulator in a browser, see a preview outside Xcode Canvas, or capture browser-visible proof.
+
+## ios-visual-qa
+
+**iOS Visual QA.** Capture screenshots and video, build frame contact sheets, and compare against design references before claiming a UI change works. See [Capture visual QA](/docs/guides/visual-qa).
+
+## ios-ettrace-performance
+
+**iOS ETTrace Performance.** Capture one ETTrace per user-visible flow, symbolicate against the dSYMs of the exact installed build, and analyze the processed flamegraph JSON. Use it for CPU-heavy stacks, latency comparisons, and slow interactions.
+
+## ios-memgraph-leaks
+
+**iOS Memgraph Leaks.** Capture a leaks memgraph from a running app, summarize leaked types, and prove a retain-cycle fix by showing the same ownership path disappears. Use it for leaked objects, memory growth, or retain cycles.
+
+## swiftui-performance-audit
+
+**SwiftUI Performance Audit.** Audit from code first - view-body cost, list identity, observation breadth, main-actor work - then guide an Instruments capture when the code review cannot explain the symptom. Use it for slow rendering, janky scrolling, hangs, or memory growth in a SwiftUI view.
+
+## swiftui-ui-patterns
+
+**SwiftUI UI Patterns.** Established patterns for navigation, sheets, lists, forms, search, theming, async state, and previews. Use it when building or refactoring SwiftUI screens.
+
+## swiftui-view-refactor
+
+**SwiftUI View Refactor.** Split large views, tighten state ownership, and clean up Observation usage without changing layout or behavior. Use it when a view file has grown too large.
+
+## ios-app-intents
+
+**iOS App Intents.** Add, review, or debug App Intents, app entities, and App Shortcuts that expose actions to Siri, Shortcuts, Spotlight, widgets, and controls. Design from what people want to do outside the app.
+
+## swiftui-liquid-glass
+
+**SwiftUI Liquid Glass.** Implement, improve, or review iOS 26+ Liquid Glass with `glassEffect`, availability fallbacks, and design fit. Use native APIs rather than hand-rolled blurs.

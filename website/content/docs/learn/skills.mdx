@@ -1,0 +1,30 @@
+---
+title: Skills
+description: Eleven task-focused knowledge packs that load when the work matches them.
+---
+
+The plugin ships skills: Markdown instructions with a name, a description, and a body. OpenCode shows their descriptions to the model and loads the body when a task matches, so the agent gets the right checklist without carrying every skill in context.
+
+They are registered by the plugin at setup - no configuration, no copying files into your project.
+
+## What is bundled
+
+| Skill                                                                           | Use it for                                                     |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| [`apple-dev`](/docs/reference/skills#apple-dev)                                 | The seven-phase workflow for any Apple app change.             |
+| [`ios-debugger`](/docs/reference/skills#ios-debugger)                           | Build, run, drive and inspect an app on the simulator.         |
+| [`ios-preview-browser`](/docs/reference/skills#ios-preview-browser)             | Simulator mirror and SwiftUI package previews with hot reload. |
+| [`ios-visual-qa`](/docs/reference/skills#ios-visual-qa)                         | Capture, compose and inspect visual evidence.                  |
+| [`ios-ettrace-performance`](/docs/reference/skills#ios-ettrace-performance)     | ETTrace profiles with dSYM discipline.                         |
+| [`ios-memgraph-leaks`](/docs/reference/skills#ios-memgraph-leaks)               | Prove a retain cycle is gone with memgraph evidence.           |
+| [`swiftui-performance-audit`](/docs/reference/skills#swiftui-performance-audit) | Code-first audit, then Instruments when needed.                |
+| [`swiftui-ui-patterns`](/docs/reference/skills#swiftui-ui-patterns)             | Navigation, sheets, lists, forms, search, theming.             |
+| [`swiftui-view-refactor`](/docs/reference/skills#swiftui-view-refactor)         | Split large views and tighten state ownership.                 |
+| [`ios-app-intents`](/docs/reference/skills#ios-app-intents)                     | Expose a small action surface to Siri, Shortcuts and widgets.  |
+| [`swiftui-liquid-glass`](/docs/reference/skills#swiftui-liquid-glass)           | iOS 26 glass APIs with availability fallbacks.                 |
+
+## How they compose
+
+The workflow skill sets the loop; a focused skill adds depth for one phase. For example, a visual QA pass can use `ios-debugger` to get the app running, `ios-visual-qa` to capture and inspect, and `swiftui-ui-patterns` to fix what the inspection found.
+
+Next: [Integrations](/docs/learn/integrations).

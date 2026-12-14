@@ -1,0 +1,34 @@
+---
+title: Environment
+description: Environment variables the plugin reads and executables it expects on PATH.
+---
+
+The plugin has no configuration options. These environment variables only affect how optional tools are resolved.
+
+## `ORCA_CLI_COMMAND`
+
+Overrides the Orca executable used by [`apple_ui`](/docs/reference/tools#apple_ui). Set it when Orca is installed somewhere unusual or when you need a specific build.
+
+## `ORCA_DEV_REPO_ROOT`
+
+Points at an Orca development checkout. When set and an `orca-dev` binary is on `PATH`, that binary is used instead of `orca`.
+
+Resolution order for Orca:
+
+1. `ORCA_CLI_COMMAND`, if set.
+2. `orca-dev`, if `ORCA_DEV_REPO_ROOT` is set and the binary exists.
+3. `orca`, on non-Linux platforms.
+4. Nothing - UI actions then return a fallback hint.
+
+On Linux a bare `orca` is deliberately ignored, because it is commonly the GNOME screen reader.
+
+## Executables
+
+| Executable   | Needed for                                    | If missing                                               |
+| ------------ | --------------------------------------------- | -------------------------------------------------------- |
+| `xcrun`      | Simulator and Xcode tools                     | Install Xcode command-line tools; Apple work needs macOS |
+| `xcodebuild` | Builds and tests without a project wrapper    | Same as above                                            |
+| `magick`     | Contact sheets                                | `brew install imagemagick`                               |
+| `orca`       | UI driving (accessibility, taps, typing, ...) | Use XcodeBuildMCP or XCUITest, or install Orca           |
+
+MCP servers (such as XcodeBuildMCP) are configured in OpenCode, not by this plugin; see [Integrations](/docs/learn/integrations).

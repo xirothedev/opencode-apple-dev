@@ -1,0 +1,38 @@
+---
+title: Invocation
+description: The two ways to start the workflow - the /apple command and the apple-dev agent.
+---
+
+There are two entry points, and they run the same loop.
+
+## The `/apple` command
+
+```text
+/apple <request>
+```
+
+The command takes your request, prefixes it with an instruction to use the apple-dev workflow, and sends it to the current session. It is the fastest way to run one request without changing your agent selection.
+
+Example:
+
+```text
+/apple fix the empty-state layout on the expenses screen, then capture it
+```
+
+See [`/apple`](/docs/reference/command).
+
+## The `apple-dev` agent
+
+`apple-dev` is a primary agent with the workflow as its system prompt. Select it when you want the whole session to stay in Apple development mode, for example while iterating on one feature across many turns.
+
+It has the same tools as any other agent in the session; the difference is the instructions and the default behavior.
+
+See [`apple-dev` agent](/docs/reference/agent).
+
+## Which one?
+
+- One request, current agent: use `/apple`.
+- A long Apple-focused session: switch to `apple-dev`.
+- Automation or another agent: the tools are registered for the session, so any agent can call them; the workflow instructions are what `/apple` and `apple-dev` add.
+
+Both entry points require the plugin to be installed and loaded; see the [quick start](/docs/quickstart).

@@ -1,0 +1,35 @@
+---
+title: Contribute
+description: Develop the plugin, run the checks, and work on this documentation site.
+---
+
+## Plugin repository
+
+```sh
+bun install
+bun run typecheck
+bun test
+```
+
+The fixture app and eval scenarios need macOS with Xcode:
+
+```sh
+bun evals/src/runner.ts --scenario inspect-project
+bun evals/src/bench.ts --tag static --repeat 2
+```
+
+Read [CONTRIBUTING.md](https://github.com/xirothedev/opencode-apple-dev/blob/main/CONTRIBUTING.md) for commit conventions, evidence expectations, and the release process.
+
+## Documentation site
+
+The site lives in `website/` and uses Fumadocs on Next.js:
+
+```sh
+cd website
+bun install
+bun run dev
+bun run check:docs
+bun run build
+```
+
+Content is in `website/content/docs`: quick start, Learn, Guides, Reference. Keep one home per fact: teach a concept in Learn, link to it from Guides, and put exact tool behavior in Reference.

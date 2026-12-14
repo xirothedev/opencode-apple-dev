@@ -1,0 +1,32 @@
+---
+title: Attach to an existing project
+description: What the plugin discovers in your repository, and what to prepare so it discovers the right things.
+---
+
+The plugin is generic: it reads conventions at runtime instead of requiring a config file. You get the best results when the project exposes a few standard signals.
+
+## What to have
+
+| Signal            | Preferred shape                                     | Why                                         |
+| ----------------- | --------------------------------------------------- | ------------------------------------------- |
+| Xcode entry point | One `.xcworkspace` or `.xcodeproj` near the root    | Build and test need a project and scheme.   |
+| Build wrapper     | `Tools/ios.sh`, `tools/ios.sh`, or `scripts/ios.sh` | Keeps builds serialized and warm.           |
+| QA directory      | `docs/qa`, `.opencode/qa`, or `qa`                  | A stable home for screenshots and sheets.   |
+| Project docs      | `AGENTS.md` plus design or architecture docs        | Discovery reads them before planning.       |
+| Scheme            | A scheme that builds the app and a test scheme      | Pass `scheme` if discovery cannot pick one. |
+
+## Verify discovery
+
+```text
+/apple run project info and explain what you detected
+```
+
+Check the reported root, project/workspace, `Package.swift`, wrapper, and QA directory. If one is wrong, move the file or pass the argument explicitly to [`apple_build`](/docs/reference/tools#apple_build) or [`apple_test`](/docs/reference/tools#apple_test).
+
+## Monorepos
+
+Detection skips `node_modules`, `DerivedData`, `.build`, `.git`, `references`, and `build`, and searches three levels for Xcode projects. In a deep monorepo, open OpenCode in the app directory or pass the project path explicitly.
+
+## Private or shared machines
+
+Builds and tests are queued one at a time per plugin instance. That is intentional for shared hosts; see [Build queue](/docs/learn/build-queue).

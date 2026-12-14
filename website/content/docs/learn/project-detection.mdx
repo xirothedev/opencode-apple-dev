@@ -1,0 +1,30 @@
+---
+title: Project detection
+description: How the plugin finds your Xcode project, build wrapper and QA directory without configuration.
+---
+
+The plugin has no project configuration. On every tool call that needs it, it walks the working directory and detects:
+
+| What          | How it is found                                                                                                                                         |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Xcode project | First `*.xcodeproj` within three directory levels, skipping hidden folders, `node_modules`, `DerivedData`, `.build`, `.git`, `references`, and `build`. |
+| Workspace     | First `*.xcworkspace` under the same rules.                                                                                                             |
+| Swift package | `Package.swift` within two levels.                                                                                                                      |
+| Build wrapper | `Tools/ios.sh`, `tools/ios.sh`, or `scripts/ios.sh`.                                                                                                    |
+| QA directory  | `docs/qa`, `.opencode/qa`, or `qa`, whichever exists first.                                                                                             |
+
+The result is returned by [`apple_project_info`](/docs/reference/tools#apple_project_info); the build and test tools detect the same information when they run.
+
+## Why a wrapper wins
+
+If your project has its own build script, the plugin calls it instead of raw `xcodebuild`. Wrappers usually serialize builds, reuse derived data, and encode the team's flags; bypassing them wastes the machine and can produce different results than CI.
+
+The wrapper is called with build or test arguments, from the project root. If no wrapper exists, the plugin builds `xcodebuild` arguments from the detected project, scheme, and destination.
+
+## What to do when detection misses
+
+- Run from the repository root, or the folder that contains the Xcode project.
+- Pass `project`/`workspace` and `scheme` to [`apple_build`](/docs/reference/tools#apple_build) or [`apple_test`](/docs/reference/tools#apple_test).
+- Create `docs/qa` if you want a stable evidence location; otherwise captures go to `docs/qa/<date>/` by default.
+
+Next: [Build queue](/docs/learn/build-queue).

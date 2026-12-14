@@ -1,0 +1,32 @@
+---
+title: Workflow
+description: The seven phases every request follows, and the gates between them.
+---
+
+The plugin's core idea is a fixed loop for Apple app work. It is ordered on purpose: prove correctness first, then prove the UI, then measure performance.
+
+| Phase          | What happens                                                                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. Discover    | Read `AGENTS.md` and project docs, find the Xcode project or `Package.swift`, the build wrapper, simulator availability, and recent git history. |
+| 2. Plan        | State the change, the files involved, the verification plan, and acceptance criteria. Pause for approval unless the user asked for auto mode.    |
+| 3. Implement   | Small, reviewable patches that match the surrounding code style.                                                                                 |
+| 4. Verify      | Build, then run the narrowest tests that cover the change. Parse `xcresult` output when available.                                               |
+| 5. Visual QA   | Drive the real flow on a simulator, capture screenshots or video, compose a contact sheet, and inspect it.                                       |
+| 6. Performance | Only after correctness: code-first review, then ETTrace or memgraph evidence with before/after numbers.                                          |
+| 7. Report      | Summary, evidence paths, what passed, and what remains unverified.                                                                               |
+
+## The gates
+
+Two rules keep the loop honest:
+
+- **Plan approval.** The agent stops after planning unless you asked for auto mode. You see the intended change and verification before anything is edited.
+- **Evidence gate.** The agent never claims success without an artifact. A test result, log, screenshot, video, or profile must exist and be reported. See [Evidence](/docs/learn/evidence).
+
+## Where it comes from
+
+The workflow is the `apple-dev` agent's system prompt and the core bundled workflow. You can invoke it as an agent or through the command; see [Invocation](/docs/learn/invocation).
+
+## What it is not
+
+- It is not a code generator that ignores your project: discovery comes first, and your wrapper and conventions win.
+- It is not a benchmark harness: performance work happens after tests pass, with evidence.

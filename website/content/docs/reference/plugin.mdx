@@ -1,0 +1,34 @@
+---
+title: Plugin
+description: The opencode-apple-dev package entry, its id, and the capabilities it registers.
+---
+
+## Package
+
+| Field      | Value                                                                             |
+| ---------- | --------------------------------------------------------------------------------- |
+| Name       | `opencode-apple-dev`                                                              |
+| Entry      | `.` -> `src/index.ts` (TypeScript, run by OpenCode's Bun runtime)                 |
+| Plugin id  | `apple-dev`                                                                       |
+| API        | `@opencode/plugin` 2.x (OpenCode V2 server plugin API)                            |
+| License    | MIT                                                                               |
+| Repository | [xirothedev/opencode-apple-dev](https://github.com/xirothedev/opencode-apple-dev) |
+
+The default export is `Plugin.define({ id: 'apple-dev', setup })`. There is no TUI, GUI, or RPC part: this is a server plugin.
+
+## What setup registers
+
+| Capability | Registration                                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------------------------------- |
+| Skills     | Every directory under `skills/` with a `SKILL.md`, registered as auto-invokable.                                  |
+| Agent      | `apple-dev`, configured as a primary agent with the workflow system prompt.                                       |
+| Command    | `/apple`, which forwards the request with a workflow prefix.                                                      |
+| Tools      | Namespace `apple` with eight tools, all Code Mode enabled.                                                        |
+| Hook       | After `apple_screenshot` or `apple_contact_sheet` succeeds, the returned path is recorded in the evidence ledger. |
+
+The plugin defines no configuration options; `plugins` entries only need the package specifier.
+
+## Related
+
+- [Install](/docs/guides/install), [Update](/docs/guides/update), [Uninstall](/docs/guides/uninstall)
+- [Tools](/docs/reference/tools), [Skills](/docs/reference/skills)
