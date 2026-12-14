@@ -1,5 +1,9 @@
 # opencode-apple-dev
 
+[![CI](https://github.com/xirothedev/opencode-apple-dev/actions/workflows/ci.yml/badge.svg)](https://github.com/xirothedev/opencode-apple-dev/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![npm](https://img.shields.io/npm/v/opencode-apple-dev.svg)](https://www.npmjs.com/package/opencode-apple-dev)
+
 An OpenCode plugin for Apple platform product development: a complete loop for iOS (and later macOS) apps - discover, plan, implement, build, test, visual QA, performance and report.
 
 ## Install
@@ -70,3 +74,7 @@ bun test
 - Generic first: detects the project's conventions instead of hardcoding paths.
 - Light on the machine: prefers the project's serialized build wrapper.
 - Optional integrations: XcodeBuildMCP, ETTrace and other upstream tools are enhancements, not requirements.
+
+## License
+
+[MIT](LICENSE) © 2026 xirothedev
