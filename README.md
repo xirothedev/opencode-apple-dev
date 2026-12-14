@@ -102,6 +102,7 @@ Diagram sources live in `docs/diagrams/*.mmd`; regenerate the images with `bun r
 - `swiftui-view-refactor` - MV-first restructuring of large views.
 - `ios-app-intents` - expose the smallest useful action surface to system surfaces.
 - `swiftui-liquid-glass` - iOS 26 glass APIs with availability fallbacks.
+- `ios-app-store-compliance` - submission readiness, rejection causes and the upstream playbook.
 
 ## Layout
 
