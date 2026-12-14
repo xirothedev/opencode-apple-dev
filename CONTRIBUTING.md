@@ -53,3 +53,21 @@ Keep commits focused; a pull request may contain several logical commits.
 - Include evidence when behavior changes: a screenshot, an eval report or a transcript excerpt.
 - Do not commit generated artifacts under `evals/results/` (or any other gitignored output).
 - State what you verified and what you could not verify (for example, simulator-only paths on a Linux machine).
+
+## Releasing
+
+Releases are automated with [release-please](https://github.com/googleapis/release-please):
+
+1. Merge changes to `main` with Conventional Commit messages (`feat:`, `fix:`, ...).
+2. The bot opens a release PR that updates `CHANGELOG.md`, `package.json` and `.release-please-manifest.json`.
+3. Merging that PR creates the `vX.Y.Z` tag and GitHub Release; the same workflow then publishes to npm through OIDC trusted publishing.
+
+The release PR is auto-merged when the repo allows auto-merge. Because a merge performed with `GITHUB_TOKEN` does not trigger new workflow runs, follow it with:
+
+```sh
+gh workflow run release.yml --ref main
+```
+
+A repository-scoped token (a `RELEASE_TOKEN` secret used by the auto-merge step) removes that manual step.
+
+Local helpers: `bun run changelog add <type> "<message>"` appends to Unreleased, `bun run changelog check` validates the file, and `bun scripts/release.ts <patch|minor|major>` is an offline manual fallback.

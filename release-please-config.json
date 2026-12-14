@@ -49,5 +49,6 @@
       "section": "Changed",
       "hidden": true
     }
-  ]
+  ],
+  "include-component-in-tag": false
 }
