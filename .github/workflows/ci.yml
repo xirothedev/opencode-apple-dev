@@ -13,8 +13,55 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: Check
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      package: ${{ steps.filter.outputs.package }}
+      docs: ${{ steps.filter.outputs.docs }}
+      workflows: ${{ steps.filter.outputs.workflows }}
+      fixture: ${{ steps.filter.outputs.fixture }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Filter paths
+        id: filter
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            package:
+              - 'src/**'
+              - 'test/**'
+              - 'skills/**'
+              - 'scripts/**'
+              - 'evals/**'
+              - 'package.json'
+              - 'bun.lock'
+              - 'bunfig.toml'
+              - 'tsconfig.json'
+              - 'tsconfig.test.json'
+              - '.lintstagedrc'
+              - '.prettierrc'
+              - '.husky/**'
+            docs:
+              - 'website/**'
+            workflows:
+              - '.github/workflows/**'
+            fixture:
+              - 'fixture/**'
+              - 'src/**'
+              - '.github/workflows/ci.yml'
+
+  package:
+    name: Package
+    needs: changes
+    if: needs.changes.outputs.package == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -37,11 +84,10 @@ jobs:
       - name: Coverage
         run: bun run coverage
 
-      - name: Lint workflows
-        uses: raven-actions/actionlint@v2
-
   docs:
     name: Docs
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -66,31 +112,20 @@ jobs:
 
       - name: Build
         run: bun run build
-  changes:
-    name: Detect fixture changes
+
+  workflows:
+    name: Workflows
+    needs: changes
+    if: needs.changes.outputs.workflows == 'true'
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      fixture: ${{ steps.filter.outputs.fixture }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
-      - name: Filter paths
-        id: filter
-        uses: dorny/paths-filter@v4
-        with:
-          filters: |
-            fixture:
-              - 'fixture/**'
-              - 'src/**'
-              - '.github/workflows/ci.yml'
+      - name: Lint workflows
+        uses: raven-actions/actionlint@v2
 
-  fixture-build:
+  fixture:
     name: Build fixture app
     needs: changes
     if: needs.changes.outputs.fixture == 'true'
@@ -108,3 +143,27 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             CODE_SIGNING_ALLOWED=NO \
             build
+
+  check:
+    name: Check
+    needs: [changes, package, docs, workflows, fixture]
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Evaluate required jobs
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          PACKAGE: ${{ needs.package.result }}
+          DOCS: ${{ needs.docs.result }}
+          WORKFLOWS: ${{ needs.workflows.result }}
+          FIXTURE: ${{ needs.fixture.result }}
+        run: |
+          failed=0
+          for name in CHANGES PACKAGE DOCS WORKFLOWS FIXTURE; do
+            result="${!name}"
+            echo "$name: $result"
+            case "$result" in
+              failure|cancelled) failed=1 ;;
+            esac
+          done
+          exit "$failed"
