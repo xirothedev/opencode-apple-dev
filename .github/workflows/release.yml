@@ -79,19 +79,18 @@ jobs:
         with:
           bun-version: 1.4.5
 
+      # No registry-url: it would write a ${NODE_AUTH_TOKEN} placeholder into
+      # .npmrc, and trusted publishing must resolve credentials through OIDC.
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
-          node-version: 22
-          registry-url: https://registry.npmjs.org
+          node-version: 24
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Publish to npm
+      - name: Publish to npm (OIDC trusted publishing)
         run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Prepare release notes
         id: notes
