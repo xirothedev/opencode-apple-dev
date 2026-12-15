@@ -1,33 +1,34 @@
 version: 2
+
+# All version bumps (major, minor, and patch) share one weekly PR.
+multi-ecosystem-groups:
+  dependencies:
+    open-pull-requests-limit: 5
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    labels:
+      - "dependencies"
+      - "automated"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+
 updates:
+  # Root package dependencies (bun.lock).
+  - package-ecosystem: "bun"
+    directory: "/"
+    patterns: ["*"]
+    multi-ecosystem-group: "dependencies"
+
+  # Documentation site dependencies (website/bun.lock).
+  - package-ecosystem: "bun"
+    directory: "/website"
+    patterns: ["*"]
+    multi-ecosystem-group: "dependencies"
+
+  # Action refs in .github/workflows (SHA pins stay SHA pins).
   - package-ecosystem: "github-actions"
     directory: "/"
-    schedule:
-      interval: "weekly"
-    groups:
-      github-actions:
-        patterns:
-          - "*"
-
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    groups:
-      npm-minor-patch:
-        patterns:
-          - "*"
-        update-types:
-          - "minor"
-          - "patch"
-  - package-ecosystem: "npm"
-    directory: "/website"
-    schedule:
-      interval: "weekly"
-    groups:
-      docs-minor-patch:
-        patterns:
-          - "*"
-        update-types:
-          - "minor"
-          - "patch"
+    patterns: ["*"]
+    multi-ecosystem-group: "dependencies"
