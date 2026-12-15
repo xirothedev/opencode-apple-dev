@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2
+
+### Patch Changes
+
+- 24316fc: Harden temporary preview files with private permissions, parse plist comments in the tokenizer, and escape eval report table cells.
+
 ## 0.5.1
 
 ### Patch Changes
