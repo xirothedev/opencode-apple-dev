@@ -104,6 +104,17 @@ describe("parseXmlPlist", () => {
     });
   });
 
+  test("ignores XML comments, including markup inside them", () => {
+    const value = parseXmlPlist(`<plist>
+    <!-- <key>fake</key><string>evil</string> -->
+    <dict>
+      <!-- comment before a key -->
+      <key>name</key><string>App</string>
+    </dict>
+  </plist>`);
+    expect(value).toEqual({ name: "App" });
+  });
+
   test("returns undefined for unreadable input", () => {
     expect(parseXmlPlist("")).toBeUndefined();
     expect(parseXmlPlist("<plist><dict><key>a</key></dict></plist>")).toEqual(

@@ -59,9 +59,10 @@ interface PlistToken {
 
 function tokenizePlist(xml: string): PlistToken[] {
   const tokens: PlistToken[] = [];
-  const cleaned = xml.replace(/<!--[\s\S]*?-->/g, "");
-  const pattern = /<\/([A-Za-z]+)\s*>|<([A-Za-z]+)(?:\s[^>]*?)?(\/?)>|([^<]+)/g;
-  for (const match of cleaned.matchAll(pattern)) {
+  const pattern =
+    /<!--[\s\S]*?-->|<\/([A-Za-z]+)\s*>|<([A-Za-z]+)(?:\s[^>]*?)?(\/?)>|([^<]+)/g;
+  for (const match of xml.matchAll(pattern)) {
+    if (match[0].startsWith("<!--")) continue;
     if (match[1]) tokens.push({ kind: "close", name: match[1] });
     else if (match[2])
       tokens.push({

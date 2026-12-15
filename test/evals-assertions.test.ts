@@ -49,6 +49,11 @@ describe("globToRegExp", () => {
   test("dots are literal", () => {
     expect(globToRegExp("a.png").test("aXpng")).toBe(false);
   });
+  test("regex metacharacters are literal", () => {
+    const pattern = globToRegExp("a+b(1).$[]");
+    expect(pattern.test("a+b(1).$[]")).toBe(true);
+    expect(pattern.test("aab(1).$[]")).toBe(false);
+  });
 });
 
 describe("snapshotWorkspace / diffSnapshots", () => {

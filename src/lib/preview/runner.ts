@@ -116,10 +116,11 @@ export async function startPreviewBrowser(
   const logRoot = join(buildRoot, "logs");
   const projectPath = join(generatedRoot, HOST_TARGET_NAME + ".xcodeproj");
 
-  await mkdir(sourcesRoot, { recursive: true });
-  await mkdir(logRoot, { recursive: true });
+  await mkdir(sourcesRoot, { recursive: true, mode: 0o700 });
+  await mkdir(logRoot, { recursive: true, mode: 0o700 });
   await mkdir(join(projectPath, "xcshareddata", "xcschemes"), {
     recursive: true,
+    mode: 0o700,
   });
 
   for (const name of TEMPLATE_FILES) {
@@ -127,14 +128,15 @@ export async function startPreviewBrowser(
       new URL("./templates/" + name, import.meta.url),
       "utf8"
     );
-    await writeFile(join(sourcesRoot, name), source);
+    await writeFile(join(sourcesRoot, name), source, { mode: 0o600 });
   }
   await writeFile(
     join(sourcesRoot, CONFIGURATION_FILE),
     generatedPackageConfigurationSwiftSource({
       packageModule: packageInfo.moduleName,
       previewFilters: options.previewFilters,
-    })
+    }),
+    { mode: 0o600 }
   );
 
   await writeFile(
@@ -145,7 +147,8 @@ export async function startPreviewBrowser(
       deploymentTarget: packageInfo.deploymentTarget,
       hostSources: HOST_SOURCE_FILES,
       pluginSources: PLUGIN_SOURCE_FILES,
-    })
+    }),
+    { mode: 0o600 }
   );
   await writeFile(
     join(
@@ -158,7 +161,8 @@ export async function startPreviewBrowser(
       targetName: HOST_TARGET_NAME,
       productName: HOST_TARGET_NAME + ".app",
       projectName: HOST_TARGET_NAME,
-    })
+    }),
+    { mode: 0o600 }
   );
   await writeFile(
     join(
@@ -171,7 +175,8 @@ export async function startPreviewBrowser(
       targetName: PLUGIN_TARGET_NAME,
       productName: "lib" + PLUGIN_TARGET_NAME + ".dylib",
       projectName: HOST_TARGET_NAME,
-    })
+    }),
+    { mode: 0o600 }
   );
 
   log("scratch project: " + projectPath);
@@ -364,7 +369,7 @@ async function buildScheme(
   logPath: string,
   log: (line: string) => void
 ): Promise<void> {
-  await mkdir(dirname(logPath), { recursive: true });
+  await mkdir(dirname(logPath), { recursive: true, mode: 0o700 });
   log("building " + scheme + " ...");
   const started = Date.now();
   const result = await sh(
@@ -387,7 +392,9 @@ async function buildScheme(
     ],
     { timeoutMs: 900_000 }
   );
-  await writeFile(logPath, result.stdout + "\n" + result.stderr);
+  await writeFile(logPath, result.stdout + "\n" + result.stderr, {
+    mode: 0o600,
+  });
   if (result.code !== 0) {
     throw new Error(
       "xcodebuild " +

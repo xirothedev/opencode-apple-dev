@@ -21,12 +21,22 @@ interface Page {
 const errors: string[] = [];
 
 function slugify(text: string): string {
-  return text
+  return stripTags(text)
     .trim()
     .toLowerCase()
-    .replace(/<[^>]+>/g, "")
     .replace(/[^\p{L}\p{N}\s_-]/gu, "")
     .replace(/\s+/g, "-");
+}
+
+/** Remove HTML tags until no tag remains, so nested fragments cannot leak. */
+function stripTags(text: string): string {
+  let result = text;
+  let previous: string;
+  do {
+    previous = result;
+    result = result.replace(/<[^>]+>/g, "");
+  } while (result !== previous);
+  return result;
 }
 
 async function walk(dir: string): Promise<string[]> {

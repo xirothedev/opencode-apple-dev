@@ -182,6 +182,13 @@ export async function runScenario(
   return reports;
 }
 
+function markdownCell(text: string): string {
+  return text
+    .replace(/\\/g, "\\\\")
+    .replace(/\|/g, "\\|")
+    .replace(/\r?\n/g, " ");
+}
+
 export function renderMarkdown(
   report: ScenarioReport,
   scenario: Scenario
@@ -212,11 +219,11 @@ export function renderMarkdown(
     ...report.assertions.map(
       (r) =>
         "| " +
-        JSON.stringify(r.assertion).replace(/\|/g, "\\|") +
+        markdownCell(JSON.stringify(r.assertion)) +
         " | " +
         (r.ok ? "pass" : "FAIL") +
         " | " +
-        r.detail.replace(/\|/g, "\\|") +
+        markdownCell(r.detail) +
         " |"
     ),
     "",
