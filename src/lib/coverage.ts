@@ -3,6 +3,15 @@ export interface CoverageTotals {
   functions: number;
   /** Fraction 0..1 of lines covered. */
   lines: number;
+  /** Raw function counts, for reporting. */
+  functionCounts?: Counts;
+  /** Raw line counts, for reporting. */
+  lineCounts?: Counts;
+}
+
+export interface Counts {
+  covered: number;
+  total: number;
 }
 
 export interface CoverageThreshold {
@@ -17,26 +26,50 @@ export const COVERAGE_THRESHOLD: CoverageThreshold = {
 };
 
 /**
- * Read the "All files" totals from Bun's text coverage report.
+ * Sum the counts in an lcov report into suite-wide totals.
  *
- * Bun's own `coverageThreshold` is applied per file, so one weakly covered
- * file fails the run even when the suite total is healthy. The gate parses the
- * totals and enforces them globally instead.
+ * Bun's text report "All files" row is the unweighted mean of the per-file
+ * percentages, so one tiny weakly covered file drags it down even when the
+ * suite total is healthy. The gate reads lcov instead and enforces weighted
+ * totals. Bun's own `coverageThreshold` is applied per file, which is why the
+ * gate exists at all.
  */
-export function parseCoverageTotals(
-  output: string
-): CoverageTotals | undefined {
-  for (const line of output.split("\n")) {
-    const cells = line.split("|").map((cell) => cell.trim());
-    if (cells[0] !== "All files") continue;
-    const numbers = cells
-      .slice(1)
-      .filter((cell) => /^\d+(\.\d+)?$/.test(cell))
-      .map(Number);
-    if (numbers.length < 2) return undefined;
-    return { functions: numbers[0] / 100, lines: numbers[1] / 100 };
+export function parseLcovTotals(lcov: string): CoverageTotals | undefined {
+  let lines = { covered: 0, total: 0 };
+  let functions = { covered: 0, total: 0 };
+  let records = 0;
+  for (const line of lcov.split("\n")) {
+    if (line === "end_of_record") {
+      records++;
+      continue;
+    }
+    const separator = line.indexOf(":");
+    if (separator < 0) continue;
+    const key = line.slice(0, separator);
+    const value = Number(line.slice(separator + 1));
+    if (!Number.isFinite(value)) continue;
+    switch (key) {
+      case "LF":
+        lines.total += value;
+        break;
+      case "LH":
+        lines.covered += value;
+        break;
+      case "FNF":
+        functions.total += value;
+        break;
+      case "FNH":
+        functions.covered += value;
+        break;
+    }
   }
-  return undefined;
+  if (records === 0 || lines.total === 0) return undefined;
+  return {
+    functions: functions.total ? functions.covered / functions.total : 1,
+    lines: lines.covered / lines.total,
+    functionCounts: functions,
+    lineCounts: lines,
+  };
 }
 
 /** Human-readable failures, empty when the totals meet the threshold. */
