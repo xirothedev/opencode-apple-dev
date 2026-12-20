@@ -16,6 +16,7 @@ jobs:
   changes:
     name: Detect changes
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: read
@@ -48,6 +49,7 @@ jobs:
               - 'tsconfig.test.json'
               - '.lintstagedrc'
               - '.prettierrc'
+              - '.prettierignore'
               - '.husky/**'
             docs:
               - 'website/**'
@@ -63,6 +65,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.package == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -71,6 +74,13 @@ jobs:
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.0
+
+      - name: Cache Bun install cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -84,11 +94,38 @@ jobs:
       - name: Coverage
         run: bun run coverage
 
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Cache Bun install cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Check formatting
+        run: bun run format:check
+
   docs:
     name: Docs
     needs: changes
     if: needs.changes.outputs.docs == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: website
@@ -100,6 +137,13 @@ jobs:
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.0
+
+      - name: Cache Bun install cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-website-${{ hashFiles('website/bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-website-
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -118,6 +162,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.workflows == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -130,6 +175,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.fixture == 'true'
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -146,20 +192,22 @@ jobs:
 
   check:
     name: Check
-    needs: [changes, package, docs, workflows, fixture]
+    needs: [changes, package, format, docs, workflows, fixture]
     if: always() && !cancelled()
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Evaluate required jobs
         env:
           CHANGES: ${{ needs.changes.result }}
           PACKAGE: ${{ needs.package.result }}
+          FORMAT: ${{ needs.format.result }}
           DOCS: ${{ needs.docs.result }}
           WORKFLOWS: ${{ needs.workflows.result }}
           FIXTURE: ${{ needs.fixture.result }}
         run: |
           failed=0
-          for name in CHANGES PACKAGE DOCS WORKFLOWS FIXTURE; do
+          for name in CHANGES PACKAGE FORMAT DOCS WORKFLOWS FIXTURE; do
             result="${!name}"
             echo "$name: $result"
             case "$result" in

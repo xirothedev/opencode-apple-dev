@@ -18,6 +18,7 @@ jobs:
   release:
     name: Version or publish
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # Trusted publishing on npm is bound to this workflow file and environment.
     environment: npm
     steps:
