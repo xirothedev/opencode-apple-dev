@@ -2,3 +2,14 @@ node_modules/
 .qa/
 DerivedData/
 evals/results/
+
+# Generated TypeScript build info
+*.tsbuildinfo
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# OS noise
+.DS_Store

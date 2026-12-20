@@ -4,7 +4,7 @@ Thanks for helping improve opencode-apple-dev.
 
 ## Requirements
 
-- [Bun](https://bun.sh) 1.4 or newer (the package pins `bun@1.4.5`).
+- [Bun](https://bun.sh) 1.4 or newer (the package pins `bun@1.5.0`).
 - macOS with Xcode for the fixture app, simulator tools and evals that need a simulator. Portable TypeScript work runs anywhere.
 
 ## Setup

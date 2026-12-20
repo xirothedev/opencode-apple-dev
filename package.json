@@ -23,6 +23,8 @@
     "prepare": "husky",
     "diagrams": "bun scripts/render-diagrams.ts",
     "coverage": "bun scripts/coverage-gate.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "changeset": "changeset",
     "version": "changeset version",
     "release": "bun run typecheck && bun test && changeset publish"
