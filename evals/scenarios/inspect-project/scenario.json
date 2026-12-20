@@ -4,10 +4,7 @@
   "fixture": "fixture",
   "agent": "apple-dev",
   "timeoutMs": 300000,
-  "tags": [
-    "static",
-    "smoke"
-  ],
+  "tags": ["static", "smoke"],
   "assertions": [
     {
       "type": "tool.called",

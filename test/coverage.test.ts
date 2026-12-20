@@ -2,39 +2,53 @@ import { describe, expect, test } from "bun:test";
 import {
   COVERAGE_THRESHOLD,
   coverageFailures,
-  parseCoverageTotals,
+  parseLcovTotals,
 } from "../src/lib/coverage.ts";
 
-const report = `
----------------------------------|---------|---------|-------------------
-File                             | % Funcs | % Lines | Uncovered Line #s
----------------------------------|---------|---------|-------------------
- All files                       |   92.20 |   86.98 |
- src/lib/exec.ts                 |   50.00 |   38.46 | 10-17
----------------------------------|---------|---------|-------------------
+const lcov = `TN:
+SF:src/lib/exec.ts
+FNF:2
+FNH:1
+LF:10
+LH:8
+end_of_record
+SF:src/lib/sim.ts
+FNF:8
+FNH:7
+LF:90
+LH:80
+end_of_record
 `;
 
-describe("parseCoverageTotals", () => {
-  test("reads the All files row as fractions", () => {
-    expect(parseCoverageTotals(report)).toEqual({
-      functions: 0.922,
-      lines: 0.8698,
+describe("parseLcovTotals", () => {
+  test("sums line and function counts across records", () => {
+    expect(parseLcovTotals(lcov)).toEqual({
+      functions: 0.8,
+      lines: 88 / 100,
+      functionCounts: { covered: 8, total: 10 },
+      lineCounts: { covered: 88, total: 100 },
     });
   });
 
-  test("ignores the empty trailing cell and uncovered line numbers", () => {
-    const totals = parseCoverageTotals(" All files | 100.00 | 90.00 | 12-14\n");
-    expect(totals).toEqual({ functions: 1, lines: 0.9 });
+  test("is weighted by count, not by file", () => {
+    const totals = parseLcovTotals(lcov);
+    expect(totals?.lines).toBe(0.88);
+    // The mean of the per-file percentages would be (80 + 88.89) / 2.
+    expect(totals?.lines).not.toBeCloseTo((0.8 + 80 / 90) / 2, 4);
   });
 
-  test("returns undefined without the All files row", () => {
-    expect(
-      parseCoverageTotals(" src/lib/exec.ts | 50.00 | 38.46 | 10-17")
-    ).toBe(undefined);
+  test("treats a report without functions as fully covered", () => {
+    const totals = parseLcovTotals("SF:a.ts\nLF:4\nLH:2\nend_of_record\n");
+    expect(totals?.functions).toBe(1);
+    expect(totals?.lines).toBe(0.5);
   });
 
-  test("returns undefined when the row has too few numbers", () => {
-    expect(parseCoverageTotals(" All files | n/a | n/a |")).toBe(undefined);
+  test("returns undefined without records", () => {
+    expect(parseLcovTotals("")).toBe(undefined);
+  });
+
+  test("returns undefined without line counts", () => {
+    expect(parseLcovTotals("SF:a.ts\nend_of_record\n")).toBe(undefined);
   });
 });
 

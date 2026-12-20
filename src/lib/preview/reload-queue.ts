@@ -1,19 +1,19 @@
-export type TimerHandle = ReturnType<typeof setTimeout>
+export type TimerHandle = ReturnType<typeof setTimeout>;
 
 export interface TimerLike {
-  set: (callback: () => void, ms: number) => TimerHandle
-  clear: (handle: TimerHandle) => void
+  set: (callback: () => void, ms: number) => TimerHandle;
+  clear: (handle: TimerHandle) => void;
 }
 
 export interface ReloadQueue {
-  trigger: () => void
-  stop: () => void
+  trigger: () => void;
+  stop: () => void;
 }
 
 const defaultTimer: TimerLike = {
   set: (callback, ms) => setTimeout(callback, ms),
   clear: (handle) => clearTimeout(handle),
-}
+};
 
 /**
  * Debounced, serialized reload queue: bursts collapse into one reload, and a
@@ -23,53 +23,53 @@ export function createReloadQueue(
   run: () => Promise<void>,
   delayMs: number,
   timer: TimerLike = defaultTimer,
-  onError?: (error: unknown) => void,
+  onError?: (error: unknown) => void
 ): ReloadQueue {
-  let handle: TimerHandle | undefined
-  let running = false
-  let pending = false
-  let stopped = false
+  let handle: TimerHandle | undefined;
+  let running = false;
+  let pending = false;
+  let stopped = false;
 
   const execute = async (): Promise<void> => {
-    if (stopped) return
-    running = true
+    if (stopped) return;
+    running = true;
     try {
-      await run()
+      await run();
     } catch (error) {
-      onError?.(error)
+      onError?.(error);
     } finally {
-      running = false
+      running = false;
       if (pending) {
-        pending = false
-        schedule()
+        pending = false;
+        schedule();
       }
     }
-  }
+  };
 
   const schedule = (): void => {
-    if (stopped) return
-    if (handle !== undefined) timer.clear(handle)
+    if (stopped) return;
+    if (handle !== undefined) timer.clear(handle);
     handle = timer.set(() => {
-      handle = undefined
-      void execute()
-    }, delayMs)
-  }
+      handle = undefined;
+      void execute();
+    }, delayMs);
+  };
 
   return {
     trigger() {
-      if (stopped) return
+      if (stopped) return;
       if (running) {
-        pending = true
-        return
+        pending = true;
+        return;
       }
-      schedule()
+      schedule();
     },
     stop() {
-      stopped = true
+      stopped = true;
       if (handle !== undefined) {
-        timer.clear(handle)
-        handle = undefined
+        timer.clear(handle);
+        handle = undefined;
       }
     },
-  }
+  };
 }
