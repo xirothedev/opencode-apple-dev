@@ -1,0 +1,21 @@
+# Generated output
+node_modules/
+website/node_modules/
+website/.next/
+website/out/
+website/.source/
+coverage/
+evals/results/
+.qa/
+DerivedData/
+*.tsbuildinfo
+.next/
+out/
+
+# Hand-authored prompt content, wrapped for humans
+skills/
+
+# Lockfiles and generated content
+bun.lock
+website/bun.lock
+CHANGELOG.md

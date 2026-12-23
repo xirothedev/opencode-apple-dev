@@ -1,14 +1,19 @@
-import { join } from "node:path"
+import { join } from "node:path";
 
-export function qaPath(cwd: string, date: string, filename: string, qaDir?: string): string {
-  return join(qaDir ?? join(cwd, "docs", "qa"), date, filename)
+export function qaPath(
+  cwd: string,
+  date: string,
+  filename: string,
+  qaDir?: string
+): string {
+  return join(qaDir ?? join(cwd, "docs", "qa"), date, filename);
 }
 
 export interface MontageInput {
-  images: string[]
-  output: string
-  columns?: number
-  width?: number
+  images: string[];
+  output: string;
+  columns?: number;
+  width?: number;
 }
 
 export function buildMontageArgs(input: MontageInput): string[] {
@@ -22,5 +27,5 @@ export function buildMontageArgs(input: MontageInput): string[] {
     "-background",
     "#666666",
     input.output,
-  ]
+  ];
 }
